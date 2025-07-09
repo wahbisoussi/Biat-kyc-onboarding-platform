@@ -1,16 +1,17 @@
 /*!
 
  =========================================================
- * Paper Kit 2 Angular - v1.5.0
+ * Light Bootstrap Dashboard Angular - v1.9.0
  =========================================================
 
- * Product Page: https://www.creative-tim.com/product/paper-kit-2-angular
- * Copyright 2020 Creative Tim (https://www.creative-tim.com)
- * Licensed under MIT (https://github.com/timcreative/paper-kit/blob/master/LICENSE.md)
+ * Product Page: https://www.creative-tim.com/product/light-bootstrap-dashboard-angular2
+ * Copyright 2020 Creative Tim (http://www.creative-tim.com)
+ * Licensed under MIT
 
  =========================================================
 
  * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
  */
 import { enableProdMode } from '@angular/core';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
