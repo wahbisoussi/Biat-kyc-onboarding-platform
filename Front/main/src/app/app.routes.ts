@@ -8,17 +8,19 @@ export const routes: Routes = [
     component: FullComponent,
     children: [
       {
-        path: '',
-        redirectTo: '/dashboard',
-        pathMatch: 'full',
+        path: 'dashboard',
+        loadChildren: () => import('./pages/pages.routes').then(m => m.PagesRoutes)
       },
       {
-        path: 'dashboard',
-        loadChildren: () =>
-          import('./pages/pages.routes').then((m) => m.PagesRoutes),
+        path: 'client',
+        loadChildren: () => import('./pages/pages.routes').then(m => m.PagesRoutes)
       },
-      // Removed ui-components and extra routes
-    ],
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      }
+    ]
   },
   {
     path: '',

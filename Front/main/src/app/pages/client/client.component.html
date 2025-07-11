@@ -1,1 +1,21 @@
-<p>client works!</p>
+<!-- client.component.html -->
+<div class="main-container">
+  <div class="row">
+    <div class="col-lg-12">
+      <h1 class="page-header">Account Opening</h1> <!-- Changed title -->
+    </div>
+  </div>
+  
+  <!-- Replicate admin's grid system -->
+  <div class="row">
+    <!-- Left Column (Main Form) -->
+    <div class="col-lg-8">
+      <app-personal-info></app-personal-info> <!-- Your form component -->
+    </div>
+    
+    <!-- Right Column (Widgets) -->
+    <div class="col-lg-4">
+      <app-document-upload></app-document-upload> <!-- Like admin widgets -->
+    </div>
+  </div>
+</div>
