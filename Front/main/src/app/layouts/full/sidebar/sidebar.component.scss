@@ -1,0 +1,28 @@
+.sidebar-header {
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.sidebar-collapse-btn {
+  margin-left: auto;
+}
+
+.sidebar-list {
+  flex: 1 1 auto;
+  width: 100%;
+  transition: none;
+}
+
+.sidebar-collapsed .menu-list-item {
+  justify-content: center;
+}
+
+.sidebar-collapsed .hide-menu {
+  display: none !important;
+}
+
+.sidebar-collapsed .nav-caption {
+  display: none !important;
+} 

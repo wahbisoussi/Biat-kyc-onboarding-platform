@@ -4,20 +4,9 @@
     <!-- ============================================================== -->
     <!-- Vertical Sidebar -->
     <!-- ============================================================== -->
-    <mat-sidenav #leftsidenav [mode]="isOver ? 'over' : 'side'" [opened]="!isOver"
-      (openedChange)="onSidenavOpenedChange($event)" (closedStart)="onSidenavClosedStart()" class="sidebarNav">
-      <div class="flex-layout">
-        <app-sidebar (toggleMobileNav)="sidenav.toggle()" [showToggle]="isOver"></app-sidebar>
-        <ng-scrollbar class="position-relative" style="height: 100%">
-          <mat-nav-list class="sidebar-list">
-            @for(item of navItems; track item) {
-            <app-nav-item [item]="item" (notify)="sidenav.toggle()">
-            </app-nav-item>
-            }
-          </mat-nav-list>
-        </ng-scrollbar>
-        <!-- Removed Check Pro Version section -->
-      </div>
+    <mat-sidenav #leftsidenav position="start" [mode]="isOver ? 'over' : 'side'" [opened]="!isOver"
+      (openedChange)="onSidenavOpenedChange($event)" (closedStart)="onSidenavClosedStart()" class="sidebarNav sidebar-root" [ngClass]="{'sidebar-collapsed': sidebarCollapsed}">
+      <app-sidebar (toggleMobileNav)="sidenav.toggle()" [showToggle]="isOver" [navItems]="navItems"></app-sidebar>
     </mat-sidenav>
 
     <!-- ============================================================== -->

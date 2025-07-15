@@ -1,8 +1,14 @@
-<div class="app-topstrip bg-dark text-white p-y-16 p-x-24 w-100 d-flex align-items-center justify-content-between">
-    <div class="d-none d-sm-flex align-items-center justify-content-center gap-20">
+<div class="app-topstrip p-y-16 p-x-24 w-100 d-flex align-items-center justify-content-between"
+     [ngClass]="currentSection === 'dashboard' ? 'dashboard-strip' : 'app-topstrip'">
+    <div *ngIf="currentSection === 'dashboard'" class="d-none d-sm-flex align-items-center justify-content-center gap-20 dashboard-logo-bg">
         <a class="d-flex align-items-center" href="https://www.wrappixel.com/" target="_blank">
             <img src="/assets/images/logos/rsz_biat.jpg" alt="" width="30" class="rounded-circle object-cover">
         </a>
     </div>
-
+    <div *ngIf="currentSection === 'client'" class="d-none d-sm-flex align-items-center justify-content-center gap-20 client-logo-bg">
+        <img src="/assets/images/logos/rsz_biat.jpg" alt="" width="30" class="rounded-circle object-cover">
+    </div>
+    <div class="flex-1-auto text-center w-100">
+        <!-- Section text removed as per user edit -->
+    </div>
 </div>

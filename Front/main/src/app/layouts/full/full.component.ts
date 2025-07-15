@@ -14,7 +14,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { HeaderComponent } from './header/header.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { AppNavItemComponent } from './sidebar/nav-item/nav-item.component';
-import { navItems } from './sidebar/sidebar-data';
+import { adminNavItems, clientNavItems } from './sidebar/sidebar-data';
 import { AppTopstripComponent } from './top-strip/topstrip.component';
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
@@ -25,7 +25,6 @@ const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
   selector: 'app-full',
   imports: [
     RouterModule,
-    AppNavItemComponent,
     MaterialModule,
     CommonModule,
     SidebarComponent,
@@ -39,7 +38,8 @@ const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
   encapsulation: ViewEncapsulation.None,
 })
 export class FullComponent implements OnInit {
-  navItems = navItems;
+  navItems = adminNavItems;
+  sidebarCollapsed = false;
 
   @ViewChild('leftsidenav')
   public sidenav: MatSidenav;
@@ -75,15 +75,22 @@ export class FullComponent implements OnInit {
         }
       });
 
-    // Initialize project theme with options
-
-
-    // This is for scroll to top
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((e) => {
+      .subscribe(() => {
+        this.updateNavItems();
         this.content.scrollTo({ top: 0 });
       });
+    this.updateNavItems();
+  }
+
+  updateNavItems() {
+    const url = this.router.url;
+    if (url.startsWith('/client')) {
+      this.navItems = clientNavItems;
+    } else {
+      this.navItems = adminNavItems;
+    }
   }
 
   ngOnInit(): void {}
@@ -109,5 +116,9 @@ export class FullComponent implements OnInit {
   onSidenavOpenedChange(isOpened: boolean) {
     this.isCollapsedWidthFixed = !this.isOver;
     this.options.sidenavOpened = isOpened;
+  }
+
+  onSidebarCollapsed(collapsed: boolean) {
+    this.sidebarCollapsed = collapsed;
   }
 }

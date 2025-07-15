@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-professional-info',
-  imports: [],
+  imports: [RouterModule],
   templateUrl: './professional-info.component.html',
   styleUrl: './professional-info.component.scss'
 })

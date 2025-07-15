@@ -5,20 +5,20 @@ import { FullComponent } from './layouts/full/full.component';
 export const routes: Routes = [
   {
     path: '',
+    redirectTo: 'authentication/register',
+    pathMatch: 'full'
+  },
+  {
+    path: '',
     component: FullComponent,
     children: [
       {
         path: 'dashboard',
-        loadChildren: () => import('./pages/pages.routes').then(m => m.PagesRoutes)
+        loadComponent: () => import('./pages/starter/starter.component').then(m => m.StarterComponent)
       },
       {
         path: 'client',
-        loadChildren: () => import('./pages/pages.routes').then(m => m.PagesRoutes)
-      },
-      {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full'
+        loadComponent: () => import('./pages/client/client.component').then(m => m.ClientComponent)
       }
     ]
   },

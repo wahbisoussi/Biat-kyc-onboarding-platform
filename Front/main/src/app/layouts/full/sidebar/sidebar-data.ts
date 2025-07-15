@@ -1,6 +1,6 @@
 import { NavItem } from './nav-item/nav-item';
 
-export const navItems: NavItem[] = [
+export const adminNavItems: NavItem[] = [
   {
     navCap: 'Home',
   },
@@ -9,35 +9,30 @@ export const navItems: NavItem[] = [
     iconName: 'solar:atom-line-duotone',
     route: '/dashboard',
   },
-  // All Ui Components and Extra sections/items removed
+];
+
+export const clientNavItems: NavItem[] = [
   {
-    divider: true,
-    navCap: 'Auth',
+    navCap: 'Client Sections',
   },
   {
-    displayName: 'Login',
-    iconName: 'solar:lock-keyhole-minimalistic-line-duotone',
-    route: '/authentication',
-    children: [
-      {
-        displayName: 'Login',
-        subItemIcon: true,
-        iconName: 'solar:round-alt-arrow-right-line-duotone',
-        route: '/authentication/login',
-      },
-    ],
+    displayName: 'Personal Info',
+    iconName: 'solar:user-circle-line-duotone',
+    route: '/client/personal-info',
   },
   {
-    displayName: 'Register',
-    iconName: 'solar:user-plus-rounded-line-duotone',
-    route: '/authentication',
-    children: [
-      {
-        displayName: 'Register',
-        subItemIcon: true,
-        iconName: 'solar:round-alt-arrow-right-line-duotone',
-        route: '/authentication/register',
-      },
-    ],
+    displayName: 'Professional Info',
+    iconName: 'solar:user-circle-line-duotone',
+    route: '/client/professional-info',
+  },
+  {
+    displayName: 'Contact Details',
+    iconName: 'solar:phone-line-duotone',
+    route: '/client/contact-details',
+  },
+  {
+    displayName: 'Document Upload',
+    iconName: 'solar:document-add-line-duotone',
+    route: '/client/document-upload',
   },
 ];
