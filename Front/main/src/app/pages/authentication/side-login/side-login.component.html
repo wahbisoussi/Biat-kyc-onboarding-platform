@@ -5,21 +5,22 @@
         <mat-card-content class="p-32">
           <div class="text-center">
             <a [routerLink]="['/dashboard']">
-              <img src="./assets/images/logos/rsz_biat.jpg" class="align-middle m-2" alt="logo" class="rounded-circle object-cover" width="200" />
+              <img src="./assets/images/logos/rsz_biat.jpg" class="align-middle m-2" alt="logo" class="rounded-circle object-cover" width="200" [border]="5"/>
             </a>
           </div>
 
-          <p class="or-border m-t-30" >Welcome To MyBIAT</p>
+          <p class="or-border m-t-30" >Bienvenue dans l'espace MyBIAT</p>
 
-          <div class="or-border m-t-30">Please Sign In With</div>
+          <div class="or-border m-t-30">Connectez-vous ici</div>
 
           <form class="m-t-30">
-            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Username</mat-label>
+            <!--Email-->
+            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Addresse Email</mat-label>
             <mat-form-field appearance="outline" class="w-100" color="primary">
               <input matInput />
             </mat-form-field>
             <!-- password -->
-            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Password</mat-label>
+            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Mot De Passe</mat-label>
             <mat-form-field appearance="outline" class="w-100" color="primary">
               <input matInput type="password" />
             </mat-form-field>
