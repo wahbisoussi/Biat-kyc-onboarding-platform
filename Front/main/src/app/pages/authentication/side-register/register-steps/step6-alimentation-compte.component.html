@@ -1,0 +1,21 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">VI. Alimentation du compte</h2>
+  <div class="form-row">
+    <label>Comment pensez-vous alimenter votre compte ?</label>
+    <mat-checkbox formControlName="fundingRevenus">En domiciliant mes revenus / salaires</mat-checkbox>
+    <mat-checkbox formControlName="fundingVirements">Par des virements externes</mat-checkbox>
+    <mat-checkbox formControlName="fundingAutres">Autres</mat-checkbox>
+  </div>
+  <div class="form-row">
+    <label>Services souhaités</label>
+    <mat-checkbox formControlName="servicePrelevements">Prélèvements</mat-checkbox>
+    <mat-checkbox formControlName="serviceCreditConso">Crédit consommation</mat-checkbox>
+    <mat-checkbox formControlName="serviceCreditImmo">Crédit immobilier</mat-checkbox>
+    <mat-checkbox formControlName="serviceVirements">Virements</mat-checkbox>
+    <mat-checkbox formControlName="serviceEpargne">Epargne</mat-checkbox>
+  </div>
+  <div class="form-navigation">
+    <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
+    <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>
+  </div>
+</form>

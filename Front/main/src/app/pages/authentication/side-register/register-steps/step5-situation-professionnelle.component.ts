@@ -1,0 +1,56 @@
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-step5-situation-professionnelle',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatRadioModule,
+    MatSelectModule,
+    MatButtonModule
+  ],
+  templateUrl: './step5-situation-professionnelle.component.html',
+  styleUrls: ['./step5-situation-professionnelle.component.scss']
+})
+export class Step5SituationProfessionnelleComponent {
+  form: FormGroup;
+
+  constructor(private fb: FormBuilder, private router: Router) {
+    this.form = this.fb.group({
+      hasJob: ['', Validators.required],
+      jobField: [''],
+      profession: [''],
+      accountType: ['', Validators.required],
+      companyCreationDate: [''],
+      companyEndDate: [''],
+      activityCode: [''],
+      annualRevenue: [''],
+      employeeCount: [''],
+      activityCountry: [''],
+      monthlyIncome: [''],
+    });
+  }
+
+  nextStep() {
+    if (this.form.valid) {
+      this.router.navigate(['../step-6']);
+    } else {
+      this.form.markAllAsTouched();
+    }
+  }
+
+  prevStep() {
+    this.router.navigate(['../step-4']);
+  }
+}

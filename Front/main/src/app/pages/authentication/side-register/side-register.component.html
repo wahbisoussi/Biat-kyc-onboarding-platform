@@ -1,39 +1,366 @@
-<div class="blank-layout-container justify-content-center align-items-center bg-light">
-  <div class="position-relative row w-100 h-100 bg-gredient justify-content-center">
-    <div class="col-lg-4 d-flex align-items-center">
-      <mat-card class="cardWithShadow boxed-auth">
-        <mat-card-content class="p-32">
-          <div class="text-center">
-            <a [routerLink]="['/dashboard']">
-              <img src="./assets/images/logos/rsz_biat.jpg" class="align-middle m-2" alt="logo" class="rounded-circle object-cover" width="200" [border]="5"/>
-            </a>
-          </div>
+<!-- Blue Header Bar -->
+<div class="biat-header">
+  <img src="./assets/images/logos/rsz_biat.jpg" alt="BIAT Logo" class="biat-logo" />
+  <span class="biat-title">BIAT – DIGITAL FACTORY & DONNEES</span>
+</div>
 
-          <p class="or-border m-t-30" >Bienvenue à MyBIAT</p>
-          <div class="or-border m-t-30">créer votre compte</div>
-
-          <form class="m-t-30">
-            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Nom Et Prenom</mat-label>
-            <mat-form-field appearance="outline" class="w-100" color="primary">
-              <input matInput />
-            </mat-form-field>
-            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Addresse Email</mat-label>
-            <mat-form-field appearance="outline" class="w-100" color="primary">
-              <input matInput type="email" />
-            </mat-form-field>
-            <!-- password -->
-            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">Mot De Passe</mat-label>
-            <mat-form-field appearance="outline" class="w-100" color="primary">
-              <input matInput type="password" />
-            </mat-form-field>
-
-            <a [routerLink]="['/']" mat-flat-button color="primary" class="w-100">Sign Up</a>
-          </form>
-          <div class="text-center m-t-16">
-            <a [routerLink]="['/authentication/login']" class="text-primary">Already have an account? Login</a>
-          </div>
-        </mat-card-content>
-      </mat-card>
+<div class="register-main-centered">
+  <!-- Horizontal Stepper -->
+  <div class="horizontal-stepper">
+    <div *ngFor="let step of steps; let i = index" class="stepper-step" [class.active]="i === currentStep" [class.completed]="i < currentStep">
+      <div class="stepper-circle">{{ i + 1 }}</div>
+      <div class="stepper-label">{{ step.shortTitle }}</div>
+      <div class="stepper-arrow" *ngIf="i === currentStep">
+        <mat-icon>arrow_drop_down</mat-icon>
+      </div>
+      <div class="stepper-line" *ngIf="i < steps.length - 1"></div>
     </div>
   </div>
+
+  <mat-card class="register-card">
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <ng-container [ngSwitch]="currentStep">
+        <!-- I. Informations générales -->
+        <section *ngSwitchCase="0">
+          <h2 class="section-title">I. Informations générales</h2>
+          <div class="form-row">
+            <label>Civilité</label>
+            <mat-radio-group formControlName="civility">
+              <mat-radio-button value="madame">Madame</mat-radio-button>
+              <mat-radio-button value="monsieur">Monsieur</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <div class="form-row">
+            <label>Nom</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="lastName" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Prénom</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="firstName" />
+            </mat-form-field>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('civility')?.value === 'madame'">
+            <label>Nom de jeune fille</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="maidenName" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Email</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="email" formControlName="email" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Confirmation de l’email</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="email" formControlName="emailConfirm" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Client BIAT</label>
+            <mat-radio-group formControlName="isBiatClient">
+              <mat-radio-button value="oui">Oui</mat-radio-button>
+              <mat-radio-button value="non">Non</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('isBiatClient')?.value === 'oui'">
+            <label>Code client</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="clientCode" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Demande de crédit immédiate</label>
+            <mat-radio-group formControlName="creditRequest">
+              <mat-radio-button value="oui">Oui</mat-radio-button>
+              <mat-radio-button value="non">Non</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <div class="form-row">
+            <mat-checkbox formControlName="confidentialityAgreement">
+              Signature de confidentialité des données personnelles
+            </mat-checkbox>
+          </div>
+        </section>
+
+        <!-- II. Coordonnées -->
+        <section *ngSwitchCase="1">
+          <h2 class="section-title">II. Coordonnées</h2>
+          <div class="form-row">
+            <label>Pays de résidence</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="country" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Adresse</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="address" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Gouvernorat</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="governorate" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Téléphone mobile</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="mobilePhone" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Téléphone domicile</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="homePhone" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Vous êtes</label>
+            <mat-select formControlName="housingStatus">
+              <mat-option value="proprietaire">Propriétaire</mat-option>
+              <mat-option value="locataire">Locataire</mat-option>
+              <mat-option value="fonction">Logement de fonction</mat-option>
+              <mat-option value="heberge">Hébergé(e) par un tiers</mat-option>
+            </mat-select>
+          </div>
+        </section>
+
+        <!-- III. Etat civil -->
+        <section *ngSwitchCase="2">
+          <h2 class="section-title">III. Etat civil</h2>
+          <div class="form-row">
+            <label>Date de naissance</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="date" formControlName="birthDate" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Pays de naissance</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="birthCountry" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Commune de naissance</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="birthCommune" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Nationalité</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="nationality" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Seconde nationalité</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="secondNationality" />
+            </mat-form-field>
+          </div>
+        </section>
+
+        <!-- IV. Situation familiale -->
+        <section *ngSwitchCase="3">
+          <h2 class="section-title">IV. Situation familiale</h2>
+          <div class="form-row">
+            <mat-radio-group formControlName="maritalStatus">
+              <mat-radio-button value="marie">Marié(e)</mat-radio-button>
+              <mat-radio-button value="celibataire">Célibataire</mat-radio-button>
+              <mat-radio-button value="veuf">Veuf(e)</mat-radio-button>
+              <mat-radio-button value="autres">Autres</mat-radio-button>
+            </mat-radio-group>
+          </div>
+        </section>
+
+        <!-- V. Situation professionnelle -->
+        <section *ngSwitchCase="4">
+          <h2 class="section-title">V. Situation professionnelle</h2>
+          <div class="form-row">
+            <label>Exercez-vous une activité professionnelle ?</label>
+            <mat-radio-group formControlName="hasJob">
+              <mat-radio-button value="oui">Oui</mat-radio-button>
+              <mat-radio-button value="non">Non</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('hasJob')?.value === 'oui'">
+            <label>Domaine d’activité</label>
+            <mat-select formControlName="jobField">
+              <mat-option value="agriculture">Agriculture</mat-option>
+              <mat-option value="cadres">Cadres</mat-option>
+              <mat-option value="artisans">Artisans</mat-option>
+              <mat-option value="autres">Autres</mat-option>
+            </mat-select>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('hasJob')?.value === 'oui'">
+            <label>Profession</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="profession" />
+            </mat-form-field>
+          </div>
+          <div class="form-row">
+            <label>Type de compte souhaité</label>
+            <mat-select formControlName="accountType">
+              <mat-option value="morale">Personne morale</mat-option>
+              <mat-option value="pro">Professionnel</mat-option>
+            </mat-select>
+          </div>
+          <!-- Personne morale fields -->
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'morale'">
+            <label>Date de création entreprise</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="date" formControlName="companyCreationDate" />
+            </mat-form-field>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'morale'">
+            <label>Date de fin d'exercice</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="date" formControlName="companyEndDate" />
+            </mat-form-field>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'morale'">
+            <label>Code activité</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="activityCode" />
+            </mat-form-field>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'morale'">
+            <label>Chiffre d’affaires annuel</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" formControlName="annualRevenue" />
+            </mat-form-field>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'morale'">
+            <label>Nombre de salariés</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" formControlName="employeeCount" />
+            </mat-form-field>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'morale'">
+            <label>Pays d’activité</label>
+            <mat-form-field appearance="outline">
+              <input matInput formControlName="activityCountry" />
+            </mat-form-field>
+          </div>
+          <!-- Professionnel fields -->
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'pro'">
+            <label>Votre revenu net mensuel</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" formControlName="monthlyIncome" />
+            </mat-form-field>
+          </div>
+          <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'pro'">
+            <label>Vous êtes éligible aux cartes bancaires suivantes :</label>
+            <div class="eligible-cards-placeholder">[Images des cartes bancaires dynamiques]</div>
+          </div>
+        </section>
+
+        <!-- VI. Alimentation du compte -->
+        <section *ngSwitchCase="5">
+          <h2 class="section-title">VI. Alimentation du compte</h2>
+          <div class="form-row">
+            <label>Comment pensez-vous alimenter votre compte ?</label>
+            <mat-checkbox formControlName="fundingRevenus">En domiciliant mes revenus / salaires</mat-checkbox>
+            <mat-checkbox formControlName="fundingVirements">Par des virements externes</mat-checkbox>
+            <mat-checkbox formControlName="fundingAutres">Autres</mat-checkbox>
+          </div>
+          <div class="form-row">
+            <label>Services souhaités</label>
+            <mat-checkbox formControlName="servicePrelevements">Prélèvements</mat-checkbox>
+            <mat-checkbox formControlName="serviceCreditConso">Crédit consommation</mat-checkbox>
+            <mat-checkbox formControlName="serviceCreditImmo">Crédit immobilier</mat-checkbox>
+            <mat-checkbox formControlName="serviceVirements">Virements</mat-checkbox>
+            <mat-checkbox formControlName="serviceEpargne">Epargne</mat-checkbox>
+          </div>
+        </section>
+
+        <!-- VII. Choix de carte -->
+        <section *ngSwitchCase="6">
+          <h2 class="section-title">VII. Choix de carte</h2>
+          <div class="form-row">
+            <div class="card-choice-placeholder">[Informations et images sur les cartes bancaires offertes]</div>
+          </div>
+        </section>
+
+        <!-- VIII. Versement initial -->
+        <section *ngSwitchCase="7">
+          <h2 class="section-title">VIII. Versement initial</h2>
+          <div class="form-row">
+            <label>Montant du versement initial</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="number" formControlName="initialDeposit" />
+            </mat-form-field>
+          </div>
+        </section>
+
+        <!-- IX. Récapitulatif -->
+        <section *ngSwitchCase="8">
+          <h2 class="section-title">IX. Récapitulatif</h2>
+          <div class="form-row recap-placeholder">[Récapitulatif des informations saisies]</div>
+          <div class="form-row">
+            <label>Validation par</label>
+            <mat-select formControlName="validationMethod">
+              <mat-option value="sms">SMS téléphone</mat-option>
+              <mat-option value="courrier">Courrier</mat-option>
+              <mat-option value="appel">Appel téléphonique</mat-option>
+              <mat-option value="deplacement">Déplacement sur place</mat-option>
+            </mat-select>
+          </div>
+          <div class="form-row">
+            <mat-checkbox formControlName="certifyInfo">
+              Je certifie que mes informations sont exactes et j'ai pris connaissance de l'ensemble des documents ci-dessous.
+            </mat-checkbox>
+          </div>
+          <div class="form-row">
+            <a href="#" class="download-link">Télécharger les conditions générales du compte</a>
+            <a href="#" class="download-link">Télécharger les conditions générales des cartes</a>
+            <a href="#" class="download-link">Télécharger le guide des conditions et tarifs</a>
+          </div>
+          <div class="form-row">
+            <label>Signature :</label>
+            <div class="signature-placeholder">[Zone de signature électronique]</div>
+          </div>
+          <div class="form-row">
+            <label>Recevez vos codes confidentiels par SMS au … permettant de signer en ligne votre convention de compte.</label>
+          </div>
+        </section>
+      </ng-container>
+
+      <!-- Navigation Buttons -->
+      <div class="form-navigation">
+        <button
+          mat-stroked-button
+          color="primary"
+          type="button"
+          (click)="prevStep()"
+          [disabled]="currentStep === 0"
+        >
+          Précédent
+        </button>
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          (click)="nextStep()"
+          *ngIf="currentStep < steps.length - 1"
+        >
+          Suivant
+        </button>
+        <button
+          mat-flat-button
+          color="accent"
+          type="submit"
+          *ngIf="currentStep === steps.length - 1"
+        >
+          Finaliser l'inscription
+        </button>
+      </div>
+    </form>
+  </mat-card>
 </div>

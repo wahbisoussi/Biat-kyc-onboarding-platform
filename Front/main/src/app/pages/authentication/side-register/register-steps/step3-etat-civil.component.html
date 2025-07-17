@@ -1,0 +1,37 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">III. Etat civil</h2>
+  <div class="form-row">
+    <label>Date de naissance</label>
+    <mat-form-field appearance="outline">
+      <input matInput type="date" formControlName="birthDate" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Pays de naissance</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="birthCountry" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Commune de naissance</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="birthCommune" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Nationalité</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="nationality" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Seconde nationalité</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="secondNationality" />
+    </mat-form-field>
+  </div>
+  <div class="form-navigation">
+    <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
+    <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>
+  </div>
+</form>

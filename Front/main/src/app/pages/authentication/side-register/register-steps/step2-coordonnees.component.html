@@ -1,0 +1,46 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">II. Coordonnées</h2>
+  <div class="form-row">
+    <label>Pays de résidence</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="country" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Adresse</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="address" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Gouvernorat</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="governorate" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Téléphone mobile</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="mobilePhone" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Téléphone domicile</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="homePhone" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Vous êtes</label>
+    <mat-select formControlName="housingStatus">
+      <mat-option value="proprietaire">Propriétaire</mat-option>
+      <mat-option value="locataire">Locataire</mat-option>
+      <mat-option value="fonction">Logement de fonction</mat-option>
+      <mat-option value="heberge">Hébergé(e) par un tiers</mat-option>
+    </mat-select>
+  </div>
+  <div class="form-navigation">
+    <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
+    <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>
+  </div>
+</form>

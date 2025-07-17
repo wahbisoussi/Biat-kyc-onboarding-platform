@@ -1,0 +1,68 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">I. Informations générales</h2>
+  <div class="form-row">
+    <label>Civilité</label>
+    <mat-radio-group formControlName="civility">
+      <mat-radio-button value="madame">Madame</mat-radio-button>
+      <mat-radio-button value="monsieur">Monsieur</mat-radio-button>
+    </mat-radio-group>
+  </div>
+  <div class="form-row">
+    <label>Nom</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="lastName" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Prénom</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="firstName" />
+    </mat-form-field>
+  </div>
+  <div class="form-row" *ngIf="form.get('civility')?.value === 'madame'">
+    <label>Nom de jeune fille</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="maidenName" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Email</label>
+    <mat-form-field appearance="outline">
+      <input matInput type="email" formControlName="email" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Confirmation de l’email</label>
+    <mat-form-field appearance="outline">
+      <input matInput type="email" formControlName="emailConfirm" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Client BIAT</label>
+    <mat-radio-group formControlName="isBiatClient">
+      <mat-radio-button value="oui">Oui</mat-radio-button>
+      <mat-radio-button value="non">Non</mat-radio-button>
+    </mat-radio-group>
+  </div>
+  <div class="form-row" *ngIf="form.get('isBiatClient')?.value === 'oui'">
+    <label>Code client</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="clientCode" />
+    </mat-form-field>
+  </div>
+  <div class="form-row">
+    <label>Demande de crédit immédiate</label>
+    <mat-radio-group formControlName="creditRequest">
+      <mat-radio-button value="oui">Oui</mat-radio-button>
+      <mat-radio-button value="non">Non</mat-radio-button>
+    </mat-radio-group>
+  </div>
+  <div class="form-row">
+    <mat-checkbox formControlName="confidentialityAgreement">
+      Signature de confidentialité des données personnelles
+    </mat-checkbox>
+  </div>
+  <div class="form-navigation">
+    <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>
+  </div>
+</form>

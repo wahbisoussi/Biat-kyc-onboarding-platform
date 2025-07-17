@@ -1,0 +1,34 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">IX. Récapitulatif</h2>
+  <div class="form-row recap-placeholder">[Récapitulatif des informations saisies]</div>
+  <div class="form-row">
+    <label>Validation par</label>
+    <mat-select formControlName="validationMethod">
+      <mat-option value="sms">SMS téléphone</mat-option>
+      <mat-option value="courrier">Courrier</mat-option>
+      <mat-option value="appel">Appel téléphonique</mat-option>
+      <mat-option value="deplacement">Déplacement sur place</mat-option>
+    </mat-select>
+  </div>
+  <div class="form-row">
+    <mat-checkbox formControlName="certifyInfo">
+      Je certifie que mes informations sont exactes et j'ai pris connaissance de l'ensemble des documents ci-dessous.
+    </mat-checkbox>
+  </div>
+  <div class="form-row">
+    <a href="#" class="download-link">Télécharger les conditions générales du compte</a>
+    <a href="#" class="download-link">Télécharger les conditions générales des cartes</a>
+    <a href="#" class="download-link">Télécharger le guide des conditions et tarifs</a>
+  </div>
+  <div class="form-row">
+    <label>Signature :</label>
+    <div class="signature-placeholder">[Zone de signature électronique]</div>
+  </div>
+  <div class="form-row">
+    <label>Recevez vos codes confidentiels par SMS au … permettant de signer en ligne votre convention de compte.</label>
+  </div>
+  <div class="form-navigation">
+    <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
+    <button mat-flat-button color="accent" type="button" (click)="finalize()">Finaliser l'inscription</button>
+  </div>
+</form>

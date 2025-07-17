@@ -1,0 +1,191 @@
+// Blue Header Bar
+.biat-header {
+  display: flex;
+  align-items: center;
+  background: #2196f3;
+  color: #fff;
+  padding: 1rem 2rem;
+  .biat-logo {
+    height: 48px;
+    margin-right: 1.5rem;
+  }
+  .biat-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+}
+
+// Main Centered Layout
+.register-main-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 90vh;
+  background: linear-gradient(120deg, #e3f2fd 0%, #b3e5fc 100%);
+  padding: 2rem 0;
+}
+
+// Horizontal Stepper
+.horizontal-stepper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 2.5rem;
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  min-height: 70px;
+}
+.stepper-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 90px;
+}
+.stepper-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid #bdbdbd;
+  color: #bdbdbd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  z-index: 2;
+  transition: border-color 0.3s, color 0.3s, background 0.3s;
+}
+.stepper-label {
+  font-size: 1rem;
+  color: #bdbdbd;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+  text-align: center;
+  min-width: 80px;
+}
+.stepper-arrow {
+  color: #2196f3;
+  font-size: 2.1rem;
+  margin-top: 0.1rem;
+  z-index: 3;
+}
+.stepper-line {
+  position: absolute;
+  top: 19px;
+  left: 100%;
+  width: 100px;
+  height: 3px;
+  background: #bdbdbd;
+  z-index: 1;
+}
+.stepper-step.active .stepper-circle {
+  border-color: #2196f3;
+  color: #2196f3;
+  background: #fff;
+}
+.stepper-step.active .stepper-label {
+  color: #2196f3;
+  font-weight: 700;
+}
+.stepper-step.completed .stepper-circle {
+  border-color: #2196f3;
+  background: #2196f3;
+  color: #fff;
+}
+.stepper-step.completed .stepper-label {
+  color: #2196f3;
+}
+.stepper-step.completed .stepper-line {
+  background: #2196f3;
+}
+
+// Card and Form
+.register-card {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+  padding: 2.5rem 2rem 2rem 2rem;
+}
+form {
+  width: 100%;
+}
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #2196f3;
+  margin-bottom: 1.5rem;
+  margin-top: 0.5rem;
+  letter-spacing: 0.5px;
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  label {
+    flex: 0 0 180px;
+    font-size: 1rem;
+    color: #333;
+    font-weight: 500;
+    margin-right: 1.2rem;
+  }
+  mat-form-field, mat-radio-group, mat-select, .eligible-cards-placeholder, .card-choice-placeholder, .signature-placeholder {
+    flex: 1;
+  }
+  mat-checkbox {
+    margin-right: 1.5rem;
+  }
+}
+.form-navigation {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.recap-placeholder, .eligible-cards-placeholder, .card-choice-placeholder, .signature-placeholder {
+  background: #f5f5f5;
+  border-radius: 6px;
+  padding: 1rem;
+  color: #888;
+  font-style: italic;
+  min-height: 48px;
+}
+.download-link {
+  display: inline-block;
+  margin-right: 1.2rem;
+  color: #2196f3;
+  text-decoration: underline;
+  font-size: 0.98rem;
+}
+
+// Responsive
+@media (max-width: 900px) {
+  .register-main-centered {
+    padding: 0.5rem 0;
+  }
+  .horizontal-stepper {
+    max-width: 98vw;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .register-card {
+    max-width: 98vw;
+    padding: 1.2rem 0.5rem;
+  }
+  .form-row {
+    flex-direction: column;
+    align-items: flex-start;
+    label {
+      margin-bottom: 0.3rem;
+      margin-right: 0;
+    }
+  }
+} 

@@ -1,0 +1,15 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">IV. Situation familiale</h2>
+  <div class="form-row">
+    <mat-radio-group formControlName="maritalStatus">
+      <mat-radio-button value="marie">Marié(e)</mat-radio-button>
+      <mat-radio-button value="celibataire">Célibataire</mat-radio-button>
+      <mat-radio-button value="veuf">Veuf(e)</mat-radio-button>
+      <mat-radio-button value="autres">Autres</mat-radio-button>
+    </mat-radio-group>
+  </div>
+  <div class="form-navigation">
+    <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
+    <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>
+  </div>
+</form>

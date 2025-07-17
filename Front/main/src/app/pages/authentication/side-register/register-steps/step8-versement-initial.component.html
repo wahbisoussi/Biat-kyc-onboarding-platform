@@ -1,0 +1,13 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">VIII. Versement initial</h2>
+  <div class="form-row">
+    <label>Montant du versement initial</label>
+    <mat-form-field appearance="outline">
+      <input matInput type="number" formControlName="initialDeposit" />
+    </mat-form-field>
+  </div>
+  <div class="form-navigation">
+    <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
+    <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>
+  </div>
+</form>

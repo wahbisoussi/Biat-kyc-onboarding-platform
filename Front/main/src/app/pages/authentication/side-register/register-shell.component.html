@@ -1,0 +1,14 @@
+<div class="register-shell">
+  <!-- Horizontal Stepper -->
+  <div class="horizontal-stepper">
+    <div *ngFor="let step of steps; let i = index" class="stepper-step" [class.active]="i === currentStep" [class.completed]="i < currentStep">
+      <div class="stepper-circle">{{ i + 1 }}</div>
+      <div class="stepper-label">{{ step.shortTitle }}</div>
+      <div class="stepper-arrow" *ngIf="i === currentStep">
+        <mat-icon>arrow_drop_down</mat-icon>
+      </div>
+      <div class="stepper-line" *ngIf="i < steps.length - 1"></div>
+    </div>
+  </div>
+  <router-outlet></router-outlet>
+</div>

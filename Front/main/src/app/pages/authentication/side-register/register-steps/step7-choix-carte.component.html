@@ -1,0 +1,10 @@
+<form [formGroup]="form" class="register-step-form">
+  <h2 class="section-title">VII. Choix de carte</h2>
+  <div class="form-row">
+    <div class="card-choice-placeholder">[Informations et images sur les cartes bancaires offertes]</div>
+  </div>
+  <div class="form-navigation">
+    <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
+    <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>
+  </div>
+</form>
