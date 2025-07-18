@@ -1,0 +1,89 @@
+package org.ms.apigateway.projetbiatbackend.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDate;
+import java.util.Set;
+
+import org.ms.apigateway.projetbiatbackend.entity.ClientEnum.*;  // Import enums
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Client {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String civilite; // Madame/Monsieur
+
+    private String nom;
+
+    private String prenom;
+
+    private String nomJeuneFille;
+
+    private String email;
+
+    private String confirmationEmail;
+
+    private Boolean clientBiat;
+
+    private String codeClient; // si clientBiat == true
+
+    private Boolean demandeCreditImmediate;
+
+    private Boolean signatureConfidentialite;
+
+    @Embedded
+    private Adresse adresse;
+
+    private LocalDate dateNaissance;
+
+    private String paysNaissance;
+
+    private String communeNaissance;
+
+    private String nationalite;
+
+    private String secondeNationalite;
+
+    @Enumerated(EnumType.STRING)
+    private SituationFamiliale situationFamiliale;
+
+    private Boolean exerceActivitePro;
+
+    private String domaineActivite;
+
+    private String profession;
+
+    @Enumerated(EnumType.STRING)
+    private TypeCompte typeCompteSouhaite;
+
+    private Double revenuNetMensuel;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    private Set<TypeCarte> eligibiliteCartes;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    private Set<ModeAlimentationCompte> methodesAlimentationCompte;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    private Set<ServiceSouhaite> servicesSouhaites;
+
+    private Boolean signatureElectronique;
+
+    private String telephoneMobile;
+
+    private String telephoneDomicile;
+
+    @Enumerated(EnumType.STRING)
+    private StatutLogement statutLogement;
+}
