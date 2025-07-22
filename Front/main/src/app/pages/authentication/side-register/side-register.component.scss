@@ -16,6 +16,89 @@
   }
 }
 
+.registration-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  margin-bottom: 2rem;
+  
+  .step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -50%;
+      width: 100%;
+      height: 2px;
+      background: #e0e0e0;
+      z-index: -1;
+    }
+
+    &.active {
+      .step-number {
+        background: #005baa;
+        color: white;
+      }
+      &::after {
+        background: #005baa;
+      }
+    }
+  }
+
+  .step-number {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #e0e0e0;
+    line-height: 2rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.step-content {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  
+  h2 {
+    color: #005baa;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+
+  button {
+    min-width: 120px;
+    
+    &.btn-prev {
+      margin-right: auto;
+    }
+    
+    &.btn-next {
+      margin-left: auto;
+    }
+  }
+}
 // Main Centered Layout
 .register-main-centered {
   display: flex;
@@ -25,85 +108,6 @@
   min-height: 90vh;
   background: linear-gradient(120deg, #e3f2fd 0%, #b3e5fc 100%);
   padding: 2rem 0;
-}
-
-// Horizontal Stepper
-.horizontal-stepper {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-bottom: 2.5rem;
-  position: relative;
-  width: 100%;
-  max-width: 700px;
-  min-height: 70px;
-}
-.stepper-step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  flex: 1 1 0;
-  min-width: 90px;
-}
-.stepper-circle {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2.5px solid #bdbdbd;
-  color: #bdbdbd;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin-bottom: 0.3rem;
-  z-index: 2;
-  transition: border-color 0.3s, color 0.3s, background 0.3s;
-}
-.stepper-label {
-  font-size: 1rem;
-  color: #bdbdbd;
-  font-weight: 500;
-  margin-bottom: 0.2rem;
-  text-align: center;
-  min-width: 80px;
-}
-.stepper-arrow {
-  color: #2196f3;
-  font-size: 2.1rem;
-  margin-top: 0.1rem;
-  z-index: 3;
-}
-.stepper-line {
-  position: absolute;
-  top: 19px;
-  left: 100%;
-  width: 100px;
-  height: 3px;
-  background: #bdbdbd;
-  z-index: 1;
-}
-.stepper-step.active .stepper-circle {
-  border-color: #2196f3;
-  color: #2196f3;
-  background: #fff;
-}
-.stepper-step.active .stepper-label {
-  color: #2196f3;
-  font-weight: 700;
-}
-.stepper-step.completed .stepper-circle {
-  border-color: #2196f3;
-  background: #2196f3;
-  color: #fff;
-}
-.stepper-step.completed .stepper-label {
-  color: #2196f3;
-}
-.stepper-step.completed .stepper-line {
-  background: #2196f3;
 }
 
 // Card and Form
@@ -117,14 +121,6 @@
 }
 form {
   width: 100%;
-}
-.section-title {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #2196f3;
-  margin-bottom: 1.5rem;
-  margin-top: 0.5rem;
-  letter-spacing: 0.5px;
 }
 .form-row {
   display: flex;
@@ -144,12 +140,21 @@ form {
     margin-right: 1.5rem;
   }
 }
-.form-navigation {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 2.5rem;
+
+.form-row-vertical {
+  margin-bottom: 1.5rem;
+  label {
+    display: block;
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+  }
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
 }
+
 .recap-placeholder, .eligible-cards-placeholder, .card-choice-placeholder, .signature-placeholder {
   background: #f5f5f5;
   border-radius: 6px;
@@ -170,11 +175,6 @@ form {
 @media (max-width: 900px) {
   .register-main-centered {
     padding: 0.5rem 0;
-  }
-  .horizontal-stepper {
-    max-width: 98vw;
-    min-width: 0;
-    flex-wrap: wrap;
   }
   .register-card {
     max-width: 98vw;
