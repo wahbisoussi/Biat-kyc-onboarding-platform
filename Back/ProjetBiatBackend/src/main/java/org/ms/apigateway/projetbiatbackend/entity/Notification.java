@@ -27,8 +27,19 @@ public class Notification {
     private StatutEnvoi statutEnvoi;
 
     @ManyToOne
-    private Client client;
+    private DemandeOuverture demandeOuverture;
 
     @ManyToOne
-    private DemandeOuverture demandeOuverture;
+    @JoinColumn(name = "client_id")
+    private Client client;
+
+    @Enumerated(EnumType.STRING)
+    private TypeNotification type;
+
+    @Enumerated(EnumType.STRING)
+    private StatutEnvoi statut;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

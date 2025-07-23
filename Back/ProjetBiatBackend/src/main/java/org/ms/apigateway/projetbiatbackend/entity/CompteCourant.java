@@ -17,5 +17,7 @@ public class CompteCourant extends Compte {
 
     private Double fraisMensuels;
 
-
+    public void setId(Long id) {
+        super.setId(id);
+    }
 }

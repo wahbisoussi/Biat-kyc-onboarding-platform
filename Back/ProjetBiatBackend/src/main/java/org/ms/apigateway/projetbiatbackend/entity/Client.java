@@ -3,6 +3,7 @@ package org.ms.apigateway.projetbiatbackend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 import org.ms.apigateway.projetbiatbackend.entity.ClientEnum.*;  // Import enums
@@ -38,9 +39,6 @@ public class Client {
     private Boolean demandeCreditImmediate;
 
     private Boolean signatureConfidentialite;
-
-    @Embedded
-    private Adresse adresse;
 
     private LocalDate dateNaissance;
 
@@ -86,4 +84,20 @@ public class Client {
 
     @Enumerated(EnumType.STRING)
     private StatutLogement statutLogement;
+
+    //links
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "adresse_id")
+    private Adresse adresse;
+
+    @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
+    private List<DemandeOuverture> demandes;
+
+    @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
+    private List<Compte> comptes;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

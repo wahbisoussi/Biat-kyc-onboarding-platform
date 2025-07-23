@@ -9,7 +9,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+
 
 public class Compte {
     @Id
@@ -23,8 +23,17 @@ public class Compte {
     private LocalDate dateCreation;
 
     @ManyToOne
-    private Client client;
+    private ProduitBancaire produitBancaire;
 
     @ManyToOne
-    private ProduitBancaire produitBancaire;
+    @JoinColumn(name = "client_id")
+    private Client client;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "carte_id")
+    private CarteBancaire carte;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

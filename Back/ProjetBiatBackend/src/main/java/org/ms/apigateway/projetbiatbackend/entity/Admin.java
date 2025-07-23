@@ -1,17 +1,15 @@
 package org.ms.apigateway.projetbiatbackend.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 @Entity
-@Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Data
 public class Admin {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,4 +26,11 @@ public class Admin {
     private String telephone;
 
     // Table Links later
+
+    @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL)
+    private List<DemandeOuverture> demandesTraitees;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

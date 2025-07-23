@@ -2,6 +2,7 @@ package org.ms.apigateway.projetbiatbackend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Getter
@@ -26,4 +27,15 @@ public class CarteBancaire {
     private Client client;
 
     private String eligibilityConditions;
+
+    @OneToOne(mappedBy = "carte")
+    private Compte compte;
+
+    @ManyToOne
+    @JoinColumn(name = "produit_id")
+    private ProduitBancaire produitBancaire;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

@@ -25,4 +25,7 @@ public class VersementInitial {
     @OneToOne(mappedBy = "versementInitial")
     private DemandeOuverture demandeOuverture;
 
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

@@ -26,5 +26,10 @@ public class Document {
     private Client client;
 
     @ManyToOne
+    @JoinColumn(name = "demande_ouverture_id")
     private DemandeOuverture demandeOuverture;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

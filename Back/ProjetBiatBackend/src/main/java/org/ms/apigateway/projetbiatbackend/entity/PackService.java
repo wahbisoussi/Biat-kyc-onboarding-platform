@@ -22,4 +22,11 @@ public class PackService {
     @ElementCollection
     private List<String> servicesInclus;
 
+    @ManyToOne
+    @JoinColumn(name = "produit_id")
+    private ProduitBancaire produitBancaire;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

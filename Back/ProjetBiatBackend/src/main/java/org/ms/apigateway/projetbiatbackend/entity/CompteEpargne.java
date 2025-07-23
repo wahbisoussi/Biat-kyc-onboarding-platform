@@ -19,4 +19,7 @@ public class CompteEpargne extends Compte {  // <-- Héritage de Compte
 
     private Integer dureePlacement; // en mois, par exemple
 
+    public void setId(Long id) {
+        super.setId(id);
+    }
 }
