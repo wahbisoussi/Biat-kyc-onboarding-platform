@@ -3,23 +3,9 @@
   <div formGroupName="adresse">
     <div class="form-row">
       <label>Pays de résidence</label>
-      <div cdkDropList (cdkDropListDropped)="drop($event)" style="display:flex; gap:16px; align-items:center;">
-        <div style="flex:1; max-height:120px; overflow:auto; border:1px solid #ccc; background:#f9f9f9; padding:4px; border-radius:4px;">
-          <div *ngFor="let country of countries" cdkDrag style="padding:2px 8px; margin:2px 0; background:#fff; border-radius:2px; cursor:grab; display:flex; align-items:center; gap:8px;">
-            <img *ngIf="country.flag" [src]="country.flag" alt="flag" width="20" height="14" style="border:1px solid #eee;" />
-            <span>{{ country.name }}</span>
-          </div>
-          <p>ffrf</p>
-        </div>
-        <div style="min-width:160px; min-height:40px; border:2px dashed #2196f3; border-radius:4px; display:flex; align-items:center; justify-content:center; background:#e3f2fd;">
-          <ng-container *ngIf="selectedCountry; else dropHere">
-            <img *ngIf="selectedCountry.flag" [src]="selectedCountry.flag" alt="flag" width="24" height="16" style="border:1px solid #eee; margin-right:8px;" />
-            <span>{{ selectedCountry.name }}</span>
-          </ng-container>
-          <ng-template #dropHere><span style="color:#888;">Glissez ici</span></ng-template>
-        </div>
-        <button *ngIf="selectedCountry" mat-stroked-button color="warn" type="button" (click)="selectedCountry=null; form.get('adresse.paysResidence')?.setValue('')" style="margin-left:8px;">Effacer</button>
-      </div>
+      <mat-form-field appearance="outline">
+        <input matInput formControlName="paysResidence" />
+      </mat-form-field>
     </div>
     <div class="form-row">
       <label>Adresse</label>

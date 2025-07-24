@@ -9,9 +9,7 @@
   <div class="form-row">
     <label>Pays de naissance</label>
     <mat-form-field appearance="outline">
-      <mat-select formControlName="paysNaissance">
-        <mat-option *ngFor="let country of countries" [value]="country">{{ country }}</mat-option>
-      </mat-select>
+      <input matInput formControlName="paysNaissance" />
     </mat-form-field>
   </div>
   <div class="form-row">
@@ -23,18 +21,13 @@
   <div class="form-row">
     <label>Nationalité</label>
     <mat-form-field appearance="outline">
-      <mat-select formControlName="nationalite">
-        <mat-option *ngFor="let country of countries" [value]="country">{{ country }}</mat-option>
-      </mat-select>
+      <input matInput formControlName="nationalite" />
     </mat-form-field>
   </div>
   <div class="form-row">
     <label>Seconde nationalité</label>
     <mat-form-field appearance="outline">
-      <mat-select formControlName="secondeNationalite">
-        <mat-option value="">Aucune</mat-option>
-        <mat-option *ngFor="let country of countries" [value]="country">{{ country }}</mat-option>
-      </mat-select>
+      <input matInput formControlName="secondeNationalite" />
     </mat-form-field>
   </div>
   <div class="form-navigation">

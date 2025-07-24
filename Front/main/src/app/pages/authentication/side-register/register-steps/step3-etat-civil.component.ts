@@ -21,9 +21,8 @@ import { Router } from '@angular/router';
   templateUrl: './step3-etat-civil.component.html',
   styleUrls: ['./step3-etat-civil.component.scss']
 })
-export class Step3EtatCivilComponent implements OnInit {
+export class Step3EtatCivilComponent {
   form: FormGroup;
-  countries: string[] = [];
 
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
@@ -33,14 +32,6 @@ export class Step3EtatCivilComponent implements OnInit {
       nationalite: ['', Validators.required],
       secondeNationalite: [''],
     });
-  }
-
-  ngOnInit() {
-    fetch('https://restcountries.com/v3.1/all')
-      .then(res => res.json())
-      .then(data => {
-        this.countries = data.map((c: any) => c.name.common).sort();
-      });
   }
 
   nextStep() {
