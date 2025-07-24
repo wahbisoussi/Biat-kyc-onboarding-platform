@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,17 +20,34 @@ import { Router } from '@angular/router';
 export class Step6AlimentationCompteComponent {
   form: FormGroup;
 
+  methodes = [
+    { label: 'Domiciliation de revenus/salaires', value: 'DOMICILIATION' },
+    { label: 'Virements externes', value: 'VIREMENT_EXTERNE' },
+    { label: 'Autres', value: 'AUTRES' }
+  ];
+  services = [
+    { label: 'Prélèvements', value: 'PRELEVEMENTS' },
+    { label: 'Crédit consommation', value: 'CREDIT_CONSO' },
+    { label: 'Crédit immobilier', value: 'CREDIT_IMMO' },
+    { label: 'Virements', value: 'VIREMENTS' },
+    { label: 'Epargne', value: 'EPARGNE' }
+  ];
+
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
-      fundingRevenus: [false],
-      fundingVirements: [false],
-      fundingAutres: [false],
-      servicePrelevements: [false],
-      serviceCreditConso: [false],
-      serviceCreditImmo: [false],
-      serviceVirements: [false],
-      serviceEpargne: [false],
+      methodesAlimentationCompte: this.fb.array([], Validators.required),
+      servicesSouhaites: this.fb.array([], Validators.required),
     });
+  }
+
+  onCheckboxChange(e: any, controlName: string) {
+    const arr: FormArray = this.form.get(controlName) as FormArray;
+    if (e.target.checked) {
+      arr.push(this.fb.control(e.target.value));
+    } else {
+      const idx = arr.value.indexOf(e.target.value);
+      if (idx !== -1) arr.removeAt(idx);
+    }
   }
 
   nextStep() {

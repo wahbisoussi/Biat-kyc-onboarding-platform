@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 
@@ -14,6 +15,7 @@ import { Router } from '@angular/router';
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatButtonModule
   ],
   templateUrl: './step8-versement-initial.component.html',
@@ -21,10 +23,18 @@ import { Router } from '@angular/router';
 })
 export class Step8VersementInitialComponent {
   form: FormGroup;
+  modes = [
+    { label: 'Espèce', value: 'ESPECE' },
+    { label: 'Virement', value: 'VIREMENT' },
+    { label: 'Chèque', value: 'CHEQUE' }
+  ];
 
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
-      initialDeposit: [''],
+      versementInitial: this.fb.group({
+        montant: ['', Validators.required],
+        modeVersement: ['', Validators.required],
+      })
     });
   }
 

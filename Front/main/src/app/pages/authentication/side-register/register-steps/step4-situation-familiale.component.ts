@@ -22,7 +22,7 @@ export class Step4SituationFamilialeComponent {
 
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
-      maritalStatus: ['', Validators.required],
+      situationFamiliale: ['', Validators.required],
     });
   }
 

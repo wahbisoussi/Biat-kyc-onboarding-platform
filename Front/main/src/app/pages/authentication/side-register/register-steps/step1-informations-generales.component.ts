@@ -7,9 +7,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
-import { MatFormField } from "@angular/material/form-field";
-import { MatRadioButton, MatRadioGroup } from "@angular/material/radio";
-import { MatCheckbox } from "@angular/material/checkbox";
 
 @Component({
   selector: 'app-step1-informations-generales',
@@ -31,16 +28,16 @@ export class Step1InformationsGeneralesComponent {
 
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
-      civility: ['', Validators.required],
-      lastName: ['', Validators.required],
-      firstName: ['', Validators.required],
-      maidenName: [''],
+      civilite: ['', Validators.required],
+      nom: ['', Validators.required],
+      prenom: ['', Validators.required],
+      nomJeuneFille: [''],
       email: ['', [Validators.required, Validators.email]],
-      emailConfirm: ['', [Validators.required, Validators.email]],
-      isBiatClient: ['', Validators.required],
-      clientCode: [''],
-      creditRequest: ['', Validators.required],
-      confidentialityAgreement: [false, Validators.requiredTrue],
+      confirmationEmail: ['', [Validators.required, Validators.email]],
+      clientBiat: [null, Validators.required],
+      codeClient: [''],
+      demandeCreditImmediate: [null, Validators.required],
+      signatureConfidentialite: [false, Validators.requiredTrue],
     });
   }
 

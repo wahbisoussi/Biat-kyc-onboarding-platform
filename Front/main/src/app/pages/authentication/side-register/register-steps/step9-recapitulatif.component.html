@@ -3,12 +3,14 @@
   <div class="form-row recap-placeholder">[Récapitulatif des informations saisies]</div>
   <div class="form-row">
     <label>Validation par</label>
-    <mat-select formControlName="validationMethod">
-      <mat-option value="sms">SMS téléphone</mat-option>
-      <mat-option value="courrier">Courrier</mat-option>
-      <mat-option value="appel">Appel téléphonique</mat-option>
-      <mat-option value="deplacement">Déplacement sur place</mat-option>
+    <mat-select formControlName="moyenValidation">
+      <mat-option *ngFor="let m of moyens" [value]="m.value">{{ m.label }}</mat-option>
     </mat-select>
+  </div>
+  <div class="form-row">
+    <mat-checkbox formControlName="signatureElectronique">
+      Signature électronique
+    </mat-checkbox>
   </div>
   <div class="form-row">
     <mat-checkbox formControlName="certifyInfo">
@@ -22,7 +24,15 @@
   </div>
   <div class="form-row">
     <label>Signature :</label>
-    <div class="signature-placeholder">[Zone de signature électronique]</div>
+    <div class="signature-placeholder">
+      <canvas #signatureCanvas width="300" height="100" style="border:1px solid #ccc; background:#fff;"></canvas>
+      <div style="font-size:12px; color:#888;">Signez ici avec votre souris ou doigt</div>
+      <button mat-stroked-button color="warn" type="button" (click)="clearSignature()" style="margin-top:8px;">Effacer la signature</button>
+      <div *ngIf="form.get('signature')?.value">
+        <label>Prévisualisation :</label>
+        <img [src]="form.get('signature')?.value" alt="Signature preview" style="border:1px solid #ccc; max-width:300px; max-height:100px; display:block; margin-top:8px;" />
+      </div>
+    </div>
   </div>
   <div class="form-row">
     <label>Recevez vos codes confidentiels par SMS au … permettant de signer en ligne votre convention de compte.</label>

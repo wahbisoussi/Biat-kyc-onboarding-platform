@@ -28,17 +28,19 @@ export class Step5SituationProfessionnelleComponent {
 
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
-      hasJob: ['', Validators.required],
-      jobField: [''],
+      exerceActivitePro: [null, Validators.required],
+      domaineActivite: [''],
       profession: [''],
-      accountType: ['', Validators.required],
-      companyCreationDate: [''],
-      companyEndDate: [''],
-      activityCode: [''],
-      annualRevenue: [''],
-      employeeCount: [''],
-      activityCountry: [''],
-      monthlyIncome: [''],
+      typeCompteSouhaite: ['', Validators.required],
+      // Company fields for PERSONNE_MORALE
+      dateCreationEntreprise: [''],
+      dateFinExercice: [''],
+      codeActivite: [''],
+      chiffreAffairesAnnuel: [''],
+      nombreSalaries: [''],
+      paysActivite: [''],
+      // For PROFESSIONNEL
+      revenuNetMensuel: [''],
     });
   }
 
