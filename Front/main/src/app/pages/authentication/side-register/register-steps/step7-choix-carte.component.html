@@ -1,11 +1,36 @@
 <form [formGroup]="form" class="register-step-form">
   <h2 class="section-title">VII. Choix de carte</h2>
+  
   <div class="form-row">
-    <label>Choisissez votre carte</label>
-    <mat-select formControlName="carteChoisie">
-      <mat-option *ngFor="let c of cartes" [value]="c.value">{{ c.label }}</mat-option>
-    </mat-select>
+    <label>Choisissez vos cartes bancaires</label>
+    <div class="cards-selection">
+      <div class="card-option" *ngFor="let card of availableCards" 
+           [class.selected]="isCardSelected(card.value)"
+           (click)="toggleCardSelection(card.value)">
+        <div class="card-image">
+          <img [src]="card.image" [alt]="card.label" />
+        </div>
+        <div class="card-info">
+          <h4>{{ card.label }}</h4>
+          <p>{{ card.description }}</p>
+        </div>
+        <div class="card-checkbox">
+          <mat-checkbox [checked]="isCardSelected(card.value)" (click)="$event.stopPropagation()">
+          </mat-checkbox>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <div class="selected-cards" *ngIf="getSelectedCards().length > 0">
+    <h4>Cartes sélectionnées :</h4>
+    <div class="selected-cards-list">
+      <span class="selected-card-tag" *ngFor="let card of getSelectedCards()">
+        {{ card.label }}
+      </span>
+    </div>
+  </div>
+
   <div class="form-navigation">
     <button mat-stroked-button color="primary" type="button" (click)="prevStep()">Précédent</button>
     <button mat-flat-button color="primary" type="button" (click)="nextStep()">Suivant</button>

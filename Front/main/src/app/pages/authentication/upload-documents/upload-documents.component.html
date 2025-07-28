@@ -1,0 +1,109 @@
+<div class="upload-container">
+  <mat-card class="upload-card">
+    <mat-card-header>
+      <mat-card-title>Upload des documents</mat-card-title>
+      <mat-card-subtitle>
+        Veuillez télécharger les documents requis pour finaliser votre inscription
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="upload-section">
+        <h3>Documents requis :</h3>
+        <ul class="required-docs">
+          <li>📄 Carte d'identité nationale (CIN) ou passeport</li>
+          <li>💰 Fiche de paie ou justificatif de revenus</li>
+          <li>🏠 Facture d'adresse (électricité, eau, téléphone)</li>
+        </ul>
+
+        <form [formGroup]="form" (ngSubmit)="uploadDocument()" class="upload-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline" style="width: 100%;">
+              <mat-label>Type de document</mat-label>
+              <mat-select formControlName="documentType">
+                <mat-option *ngFor="let type of documentTypes" [value]="type.value">
+                  {{ type.label }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('documentType')?.hasError('required')">
+                Le type de document est requis
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <div class="file-upload-area">
+              <input type="file" 
+                     #fileInput 
+                     (change)="onFileSelected($event)" 
+                     accept=".pdf,.jpg,.jpeg,.png"
+                     style="display: none;">
+              <button type="button" 
+                      mat-stroked-button 
+                      color="primary" 
+                      (click)="fileInput.click()"
+                      class="file-select-btn">
+                <mat-icon>cloud_upload</mat-icon>
+                Sélectionner un fichier
+              </button>
+              <span *ngIf="form.get('documentFile')?.value" class="selected-file">
+                {{ form.get('documentFile')?.value?.name }}
+              </span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
+              <mat-icon>upload</mat-icon>
+              Télécharger le document
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="uploaded-files" *ngIf="uploadedFiles.length > 0">
+        <h3>Documents téléchargés :</h3>
+        <div class="file-list">
+          <div class="file-item" *ngFor="let file of uploadedFiles">
+            <div class="file-info">
+              <mat-icon class="file-icon">description</mat-icon>
+              <div class="file-details">
+                <div class="file-name">{{ file.name }}</div>
+                <div class="file-meta">
+                  {{ file.type }} • {{ getFileSize(file.size) }}
+                </div>
+              </div>
+            </div>
+            
+            <div class="file-status">
+              <mat-progress-bar 
+                *ngIf="file.status === 'uploading'" 
+                [value]="file.progress" 
+                mode="determinate">
+              </mat-progress-bar>
+              <div *ngIf="file.status === 'success'" class="success-status">
+                <mat-icon>check_circle</mat-icon>
+                Terminé
+              </div>
+              <div *ngIf="file.status === 'error'" class="error-status">
+                <mat-icon>error</mat-icon>
+                Erreur
+              </div>
+            </div>
+            
+            <button mat-icon-button color="warn" (click)="removeFile(file.id)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-section" *ngIf="uploadedFiles.length > 0">
+        <button mat-flat-button color="accent" (click)="submitDocuments()">
+          <mat-icon>send</mat-icon>
+          Finaliser l'inscription
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div> 

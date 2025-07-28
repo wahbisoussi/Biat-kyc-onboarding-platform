@@ -10,6 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCard } from "@angular/material/card";
 import { MatOption } from "@angular/material/core";
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-side-register',
@@ -44,9 +45,30 @@ export class SideRegisterComponent {
   ];
   currentStep = 0;
 
+  availableCards = [
+    { 
+      label: 'Visa', 
+      value: 'VISA',
+      image: 'assets/images/cartes/visa.png',
+      description: 'Carte Visa acceptée partout dans le monde'
+    },
+    { 
+      label: 'Mastercard', 
+      value: 'MASTERCARD',
+      image: 'assets/images/cartes/mastercard.png',
+      description: 'Carte Mastercard avec avantages exclusifs'
+    },
+    { 
+      label: 'American Express', 
+      value: 'AMEX',
+      image: 'assets/images/cartes/amex.png',
+      description: 'Carte American Express premium'
+    }
+  ];
+
   registerForm: FormGroup;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private router: Router) {
     this.registerForm = this.fb.group({
       // I. Informations générales
       civility: ['', Validators.required],
@@ -102,15 +124,39 @@ export class SideRegisterComponent {
       serviceEpargne: [false],
 
       // VII. Choix de carte
-      // (Handled visually, add fields as needed)
+      eligibiliteCartes: [[], Validators.required],
 
       // VIII. Versement initial
       initialDeposit: [''],
 
       // IX. Récapitulatif
       validationMethod: [''],
-      certifyInfo: [false, Validators.requiredTrue]
+      certifyInfo: [false, Validators.requiredTrue],
+      signatureElectronique: ['', Validators.required]
     });
+  }
+
+  isCardSelected(cardValue: string): boolean {
+    const selectedCards = this.registerForm.get('eligibiliteCartes')?.value || [];
+    return selectedCards.includes(cardValue);
+  }
+
+  toggleCardSelection(cardValue: string) {
+    const selectedCards = this.registerForm.get('eligibiliteCartes')?.value || [];
+    const index = selectedCards.indexOf(cardValue);
+    
+    if (index > -1) {
+      selectedCards.splice(index, 1);
+    } else {
+      selectedCards.push(cardValue);
+    }
+    
+    this.registerForm.get('eligibiliteCartes')?.setValue(selectedCards);
+  }
+
+  getSelectedCards() {
+    const selectedValues = this.registerForm.get('eligibiliteCartes')?.value || [];
+    return this.availableCards.filter(card => selectedValues.includes(card.value));
   }
 
   nextStep() {
@@ -134,7 +180,10 @@ export class SideRegisterComponent {
   onSubmit() {
     if (this.registerForm.valid) {
       // Submit logic here
-      alert('Registration submitted!');
+      console.log('Registration data:', this.registerForm.value);
+      
+      // Redirect to verification page
+      this.router.navigate(['/authentication/verify']);
     } else {
       // Mark all as touched to show errors
       Object.values(this.registerForm.controls).forEach(ctrl => ctrl.markAsTouched());
@@ -165,9 +214,9 @@ export class SideRegisterComponent {
         'servicePrelevements', 'serviceCreditConso', 'serviceCreditImmo',
         'serviceVirements', 'serviceEpargne'
       ];
-      case 6: return []; // Add card choice fields if needed
+      case 6: return ['eligibiliteCartes'];
       case 7: return ['initialDeposit'];
-      case 8: return ['validationMethod', 'certifyInfo'];
+      case 8: return ['validationMethod', 'certifyInfo', 'signatureElectronique'];
       default: return [];
     }
   }

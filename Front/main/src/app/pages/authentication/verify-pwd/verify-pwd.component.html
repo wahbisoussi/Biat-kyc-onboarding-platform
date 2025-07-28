@@ -1,0 +1,42 @@
+<div class="verify-pwd-container">
+  <mat-card class="verify-pwd-card">
+    <mat-card-header>
+      <mat-card-title>Vérification du code</mat-card-title>
+      <mat-card-subtitle>
+        Veuillez saisir le code de réinitialisation envoyé à {{ userEmail }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form-row">
+          <mat-form-field appearance="outline" style="width: 100%;">
+            <mat-label>Code de réinitialisation</mat-label>
+            <input matInput formControlName="resetCode" placeholder="Code à 6 chiffres" maxlength="6" />
+            <mat-error *ngIf="form.get('resetCode')?.hasError('required')">
+              Le code de réinitialisation est requis
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
+            Vérifier le code
+          </button>
+        </div>
+      </form>
+
+      <div class="resend-section">
+        <p>Vous n'avez pas reçu le code ?</p>
+        <div class="resend-buttons">
+          <button mat-stroked-button color="primary" (click)="resendCode()">
+            Renvoyer le code
+          </button>
+          <button mat-stroked-button color="warn" (click)="goBackToForgotPassword()">
+            Retour
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div> 

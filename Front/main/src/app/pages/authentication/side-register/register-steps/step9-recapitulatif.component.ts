@@ -1,9 +1,11 @@
-import { Component, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { Router } from '@angular/router';
 
 @Component({
@@ -14,12 +16,17 @@ import { Router } from '@angular/router';
     ReactiveFormsModule,
     MatSelectModule,
     MatCheckboxModule,
-    MatButtonModule
+    MatButtonModule,
+    MatInputModule,
+    MatFormFieldModule
   ],
   templateUrl: './step9-recapitulatif.component.html',
   styleUrls: ['./step9-recapitulatif.component.scss']
 })
 export class Step9RecapitulatifComponent implements AfterViewInit {
+  @Output() next = new EventEmitter<void>();
+  @Output() prev = new EventEmitter<void>();
+  
   form: FormGroup;
   moyens = [
     { label: 'SMS', value: 'SMS' },
@@ -36,7 +43,7 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
       moyenValidation: ['', Validators.required],
-      signatureElectronique: [false, Validators.requiredTrue],
+      signatureElectronique: ['', Validators.required], // Changed to string input
       certifyInfo: [false, Validators.requiredTrue],
       signature: [''] // base64 string
     });
@@ -110,13 +117,16 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
   }
 
   prevStep() {
-    this.router.navigate(['../step-8']);
+    this.prev.emit();
   }
 
   finalize() {
     if (this.form.valid) {
       // Submit logic here, including this.form.value.signature (base64)
-      alert('Inscription finalisée !');
+      console.log('Registration data:', this.form.value);
+      
+      // Redirect to verification page
+      this.router.navigate(['/authentication/verify']);
     } else {
       this.form.markAllAsTouched();
     }

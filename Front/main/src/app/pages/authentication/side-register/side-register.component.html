@@ -285,7 +285,33 @@
           <section *ngSwitchCase="6">
             <h2>VII. Choix de carte</h2>
             <div class="form-row">
-              <div class="card-choice-placeholder">[Informations et images sur les cartes bancaires offertes]</div>
+              <label>Choisissez vos cartes bancaires</label>
+              <div class="cards-selection">
+                <div class="card-option" *ngFor="let card of availableCards" 
+                     [class.selected]="isCardSelected(card.value)"
+                     (click)="toggleCardSelection(card.value)">
+                  <div class="card-image">
+                    <img [src]="card.image" [alt]="card.label" />
+                  </div>
+                  <div class="card-info">
+                    <h4>{{ card.label }}</h4>
+                    <p>{{ card.description }}</p>
+                  </div>
+                  <div class="card-checkbox">
+                    <mat-checkbox [checked]="isCardSelected(card.value)" (click)="$event.stopPropagation()">
+                    </mat-checkbox>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="selected-cards" *ngIf="getSelectedCards().length > 0">
+              <h4>Cartes sélectionnées :</h4>
+              <div class="selected-cards-list">
+                <span class="selected-card-tag" *ngFor="let card of getSelectedCards()">
+                  {{ card.label }}
+                </span>
+              </div>
             </div>
           </section>
 
@@ -328,6 +354,12 @@
               <div class="signature-placeholder">[Zone de signature électronique]</div>
             </div>
             <div class="form-row">
+              <label>Signature électronique (tapez votre nom) :</label>
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <input matInput formControlName="signatureElectronique" placeholder="Tapez votre nom complet" />
+              </mat-form-field>
+            </div>
+            <div class="form-row">
               <label>Recevez vos codes confidentiels par SMS au … permettant de signer en ligne votre convention de compte.</label>
             </div>
           </section>
@@ -343,7 +375,7 @@
       <button mat-flat-button color="primary" type="button" (click)="nextStep()" *ngIf="currentStep < steps.length - 1" class="btn-next">
         Suivant
       </button>
-      <button mat-flat-button color="accent" type="submit" *ngIf="currentStep === steps.length - 1">
+      <button mat-flat-button color="accent" type="button" (click)="onSubmit()" *ngIf="currentStep === steps.length - 1">
         Finaliser l'inscription
       </button>
     </div>

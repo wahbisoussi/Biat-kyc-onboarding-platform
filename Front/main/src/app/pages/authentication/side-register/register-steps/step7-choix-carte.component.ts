@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
-import { MatSelectModule } from '@angular/material/select';
-import { Router } from '@angular/router';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-step7-choix-carte',
@@ -12,31 +11,75 @@ import { Router } from '@angular/router';
     CommonModule,
     ReactiveFormsModule,
     MatButtonModule,
-    MatSelectModule
+    MatCheckboxModule
   ],
   templateUrl: './step7-choix-carte.component.html',
   styleUrls: ['./step7-choix-carte.component.scss']
 })
 export class Step7ChoixCarteComponent {
+  @Output() next = new EventEmitter<void>();
+  @Output() prev = new EventEmitter<void>();
+  
   form: FormGroup;
-  cartes = [
-    { label: 'Visa', value: 'VISA' },
-    { label: 'Mastercard', value: 'MASTERCARD' },
-    { label: 'Amex', value: 'AMEX' },
-    { label: 'Autre', value: 'AUTRE' }
+  availableCards = [
+    { 
+      label: 'Visa', 
+      value: 'VISA',
+      image: 'assets/images/cartes/visa.png',
+      description: 'Carte Visa acceptée partout dans le monde'
+    },
+    { 
+      label: 'Mastercard', 
+      value: 'MASTERCARD',
+      image: 'assets/images/cartes/mastercard.png',
+      description: 'Carte Mastercard avec avantages exclusifs'
+    },
+    { 
+      label: 'American Express', 
+      value: 'AMEX',
+      image: 'assets/images/cartes/amex.png',
+      description: 'Carte American Express premium'
+    }
   ];
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(private fb: FormBuilder) {
     this.form = this.fb.group({
-      carteChoisie: ['', Validators.required],
+      eligibiliteCartes: [[], Validators.required], // Changed to array for multi-selection
     });
   }
 
+  isCardSelected(cardValue: string): boolean {
+    const selectedCards = this.form.get('eligibiliteCartes')?.value || [];
+    return selectedCards.includes(cardValue);
+  }
+
+  toggleCardSelection(cardValue: string) {
+    const selectedCards = this.form.get('eligibiliteCartes')?.value || [];
+    const index = selectedCards.indexOf(cardValue);
+    
+    if (index > -1) {
+      selectedCards.splice(index, 1);
+    } else {
+      selectedCards.push(cardValue);
+    }
+    
+    this.form.get('eligibiliteCartes')?.setValue(selectedCards);
+  }
+
+  getSelectedCards() {
+    const selectedValues = this.form.get('eligibiliteCartes')?.value || [];
+    return this.availableCards.filter(card => selectedValues.includes(card.value));
+  }
+
   nextStep() {
-    this.router.navigate(['../step-8']);
+    if (this.form.valid) {
+      this.next.emit();
+    } else {
+      this.form.markAllAsTouched();
+    }
   }
 
   prevStep() {
-    this.router.navigate(['../step-6']);
+    this.prev.emit();
   }
 }
