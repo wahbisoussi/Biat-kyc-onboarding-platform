@@ -43,7 +43,7 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
       moyenValidation: ['', Validators.required],
-      signatureElectronique: ['', Validators.required], // Changed to string input
+      signatureNom: ['', Validators.required], // renamed from signatureElectronique
       certifyInfo: [false, Validators.requiredTrue],
       signature: [''] // base64 string
     });

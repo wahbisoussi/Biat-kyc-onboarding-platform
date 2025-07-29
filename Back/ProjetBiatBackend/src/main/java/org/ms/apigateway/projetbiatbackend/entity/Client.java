@@ -78,6 +78,8 @@ public class Client {
 
     private Boolean signatureElectronique;
 
+    private String signatureNom; // typed signature from frontend
+
     private String telephoneMobile;
 
     private String telephoneDomicile;
