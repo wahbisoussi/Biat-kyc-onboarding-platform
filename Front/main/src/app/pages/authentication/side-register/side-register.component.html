@@ -252,10 +252,12 @@
                 <input matInput type="number" formControlName="monthlyIncome" />
               </mat-form-field>
             </div>
+            <!---
             <div class="form-row" *ngIf="registerForm.get('accountType')?.value === 'pro'">
               <label>Vous êtes éligible aux cartes bancaires suivantes :</label>
               <div class="eligible-cards-placeholder">[Images des cartes bancaires dynamiques]</div>
             </div>
+            -->
           </section>
 
           <!-- VI. Alimentation du compte -->
@@ -329,16 +331,6 @@
           <!-- IX. Récapitulatif -->
           <section *ngSwitchCase="8">
             <h2>IX. Récapitulatif</h2>
-            <div class="form-row recap-placeholder">[Récapitulatif des informations saisies]</div>
-            <div class="form-row">
-              <label>Validation par</label>
-              <mat-select formControlName="validationMethod">
-                <mat-option value="sms">SMS téléphone</mat-option>
-                <mat-option value="courrier">Courrier</mat-option>
-                <mat-option value="appel">Appel téléphonique</mat-option>
-                <mat-option value="deplacement">Déplacement sur place</mat-option>
-              </mat-select>
-            </div>
             <div class="form-row">
               <mat-checkbox formControlName="certifyInfo">
                 Je certifie que mes informations sont exactes et j'ai pris connaissance de l'ensemble des documents ci-dessous.
@@ -350,17 +342,13 @@
               <a href="#" class="download-link">Télécharger le guide des conditions et tarifs</a>
             </div>
             <div class="form-row">
-              <label>Signature :</label>
-              <div class="signature-placeholder">[Zone de signature électronique]</div>
-            </div>
-            <div class="form-row">
               <label>Signature électronique (tapez votre nom) :</label>
               <mat-form-field appearance="outline" style="width: 100%;">
                 <input matInput formControlName="signatureElectronique" placeholder="Tapez votre nom complet" />
               </mat-form-field>
             </div>
             <div class="form-row">
-              <label>Recevez vos codes confidentiels par SMS au … permettant de signer en ligne votre convention de compte.</label>
+              <label>Vous Recevez vos codes confidentiels par SMS au … permettant de signer en ligne votre convention de compte.</label>
             </div>
           </section>
         </ng-container>
