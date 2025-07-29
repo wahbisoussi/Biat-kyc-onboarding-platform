@@ -24,6 +24,15 @@ export class AppSideLoginComponent {
   }
 
   submit() {
-    this.router.navigate(['']);
+    // Simulate backend login response
+    const fakeUser = {
+      id: 1, // Replace with real backend response
+      username: this.form.value.uname
+    };
+    // Store user and userId in localStorage
+    localStorage.setItem('user', JSON.stringify(fakeUser));
+    localStorage.setItem('userId', String(fakeUser.id));
+    // Redirect to /client/{id}
+    this.router.navigate(['/client', fakeUser.id]);
   }
 }

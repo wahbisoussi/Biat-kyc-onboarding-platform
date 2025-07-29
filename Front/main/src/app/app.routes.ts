@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { BlankComponent } from './layouts/blank/blank.component';
 import { FullComponent } from './layouts/full/full.component';
+import { AuthGuard } from './services/auth.guard';
 
 export const routes: Routes = [
   {
@@ -14,11 +15,13 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () => import('./pages/starter/starter.component').then(m => m.StarterComponent)
+        loadComponent: () => import('./pages/starter/starter.component').then(m => m.StarterComponent),
+        canActivate: [AuthGuard]
       },
       {
-        path: 'client',
-        loadComponent: () => import('./pages/client/client.component').then(m => m.ClientComponent)
+        path: 'client/:id',
+        loadComponent: () => import('./pages/client/client.component').then(m => m.ClientComponent),
+        canActivate: [AuthGuard]
       }
     ]
   },

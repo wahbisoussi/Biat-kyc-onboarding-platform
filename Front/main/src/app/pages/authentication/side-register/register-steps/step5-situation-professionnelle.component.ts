@@ -40,7 +40,7 @@ export class Step5SituationProfessionnelleComponent {
       nombreSalaries: [''],
       paysActivite: [''],
       // For PROFESSIONNEL
-      revenuNetMensuel: [''],
+      revenuNetMensuel: ['']
     });
   }
 
