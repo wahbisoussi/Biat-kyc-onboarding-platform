@@ -60,6 +60,7 @@ export interface Client {
   methodesAlimentationCompte?: string[];
   servicesSouhaites?: string[];
   signatureElectronique?: boolean;
+  signatureNom?: string;
   telephoneMobile?: string;
   telephoneDomicile?: string;
   statutLogement?: string;
