@@ -1,0 +1,69 @@
+<div class="admin-dashboard">
+  <div class="header">
+    <h1>Tableau de bord administrateur</h1>
+    <p>Gestion des demandes d'ouverture de compte</p>
+  </div>
+
+  <div class="content">
+    <div class="stats-cards">
+      <div class="stat-card">
+        <h3>{{ pendingRequests.length }}</h3>
+        <p>Demandes en attente</p>
+      </div>
+    </div>
+
+    <div class="requests-section">
+      <h2>Demandes en attente</h2>
+      
+      <div *ngIf="loading" class="loading">
+        <p>Chargement en cours...</p>
+      </div>
+
+      <div *ngIf="error" class="error">
+        <p>{{ error }}</p>
+      </div>
+
+      <div *ngIf="!loading && !error && pendingRequests.length === 0" class="no-requests">
+        <p>Aucune demande en attente</p>
+      </div>
+
+      <div *ngIf="!loading && !error && pendingRequests.length > 0" class="requests-table">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Client</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Date de demande</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let request of pendingRequests">
+              <td>{{ request.id }}</td>
+              <td>{{ request.clientPrenom }} {{ request.clientNom }}</td>
+              <td>{{ request.clientEmail }}</td>
+              <td>{{ request.clientTelephone }}</td>
+              <td>{{ request.dateDemande | date:'dd/MM/yyyy' }}</td>
+              <td class="actions">
+                <button 
+                  class="btn-approve" 
+                  (click)="approveRequest(request.id)"
+                  title="Approuver la demande">
+                  ✓ Approuver
+                </button>
+                <button 
+                  class="btn-reject" 
+                  (click)="rejectRequest(request.id)"
+                  title="Rejeter la demande">
+                  ✗ Rejeter
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div> 

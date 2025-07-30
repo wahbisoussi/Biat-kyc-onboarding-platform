@@ -67,4 +67,14 @@ public class DemandeOuverture {
     public void setId(Long id) {
         this.id = id;
     }
+
+    // Explicit getters and setters for Lombok compatibility
+    public Long getId() { return id; }
+    public LocalDate getDateDemande() { return dateDemande; }
+    public StatutDemande getStatutDemande() { return statutDemande; }
+    public Client getClient() { return client; }
+    
+    public void setDateDemande(LocalDate dateDemande) { this.dateDemande = dateDemande; }
+    public void setStatutDemande(StatutDemande statutDemande) { this.statutDemande = statutDemande; }
+    public void setClient(Client client) { this.client = client; }
 }

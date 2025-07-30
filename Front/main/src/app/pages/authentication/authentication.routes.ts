@@ -8,6 +8,7 @@ import { UploadDocumentsComponent } from './upload-documents/upload-documents.co
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { VerifyPwdComponent } from './verify-pwd/verify-pwd.component';
 import { NewPasswordComponent } from './new-password/new-password.component';
+import { SetPasswordComponent } from './set-password/set-password.component';
 
 export const AuthenticationRoutes: Routes = [
   {
@@ -44,6 +45,10 @@ export const AuthenticationRoutes: Routes = [
       {
         path: 'new-password',
         component: NewPasswordComponent,
+      },
+      {
+        path: 'set-password',
+        component: SetPasswordComponent,
       },
     ],
   },

@@ -1,6 +1,7 @@
 package org.ms.apigateway.projetbiatbackend.service;
 
 import org.ms.apigateway.projetbiatbackend.entity.DemandeOuverture;
+import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
 import org.ms.apigateway.projetbiatbackend.repository.DemandeOuvertureRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -41,5 +42,10 @@ public class DemandeOuvertureServiceImpl implements IDemandeOuvertureService {
     @Override
     public void deleteById(Long id) {
         repository.deleteById(id);
+    }
+
+    @Override
+    public List<DemandeOuverture> findByStatutDemande(StatutDemande statut) {
+        return repository.findByStatutDemande(statut);
     }
 }

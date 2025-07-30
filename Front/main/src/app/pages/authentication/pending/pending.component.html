@@ -1,39 +1,42 @@
-<div class="pending-container">
-  <mat-card class="pending-card">
-    <mat-card-content class="pending-content">
-      <div class="icon-container">
-        <mat-icon class="pending-icon">hourglass_empty</mat-icon>
-      </div>
-      
-      <h1 class="pending-title">Demande en cours de traitement</h1>
-      
-      <p class="pending-message">
-        Votre demande d'ouverture de compte est en cours de traitement par nos équipes.
-        Nous vous contacterons par email dès que votre dossier sera validé.
-      </p>
-      
-      <div class="info-section">
-        <h3>Prochaines étapes :</h3>
-        <ul>
-          <li>Vérification de vos documents</li>
-          <li>Validation de votre dossier</li>
-          <li>Ouverture de votre compte</li>
-          <li>Envoi de vos codes d'accès</li>
-        </ul>
-      </div>
-      
-      <div class="contact-info">
-        <p><strong>Besoin d'aide ?</strong></p>
-        <p>Contactez notre service client :</p>
-        <p>📞 +216 71 242 000</p>
-        <p>📧 contact&#64;biat.com.tn</p>
-      </div>
-      
-      <div class="actions">
-        <button mat-flat-button color="primary" (click)="goToLogin()">
-          Retour à la page de connexion
-        </button>
-      </div>
-    </mat-card-content>
-  </mat-card>
+<div class="auth-wrapper">
+  <div class="auth-box">
+    <mat-card class="cardWithShadow boxed-auth">
+      <mat-card-content class="p-32">
+        <div class="text-center">
+          <div class="success-icon mb-4">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="#4CAF50" stroke-width="2"/>
+              <path d="M9 12l2 2 4-4" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          
+          <h2 class="text-center f-w-500 f-s-16 mb-4">Demande en cours de traitement</h2>
+          <p class="text-muted mb-4">
+            Votre demande d'ouverture de compte a été soumise avec succès et est actuellement en cours de traitement.
+            <br><br>
+            Notre équipe va examiner votre dossier et vous contactera dans les plus brefs délais.
+          </p>
+          
+          <div class="info-box mb-4">
+            <h4>Prochaines étapes :</h4>
+            <ul class="steps-list">
+              <li>Vérification de vos documents</li>
+              <li>Validation de votre dossier</li>
+              <li>Ouverture de votre compte</li>
+              <li>Envoi de vos codes d'accès</li>
+            </ul>
+          </div>
+          
+          <button 
+            mat-flat-button 
+            color="primary" 
+            class="w-100"
+            (click)="backToLogin()"
+          >
+            Retour à la page de connexion
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
 </div> 

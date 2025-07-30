@@ -7,6 +7,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../config';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step9-recapitulatif',
@@ -40,7 +43,12 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
   private lastX = 0;
   private lastY = 0;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router, 
+    private http: HttpClient,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       moyenValidation: ['', Validators.required],
       signatureNom: ['', Validators.required], // renamed from signatureElectronique
@@ -122,13 +130,119 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
 
   finalize() {
     if (this.form.valid) {
-      // Submit logic here, including this.form.value.signature (base64)
-      console.log('Registration data:', this.form.value);
+      // Get the complete registration data from the parent component
+      const registrationData = this.getCompleteRegistrationData();
       
-      // Redirect to verification page
-      this.router.navigate(['/authentication/verify']);
+      // Add the step9 data to the registration data
+      const finalData = {
+        ...registrationData,
+        moyenValidation: this.form.value.moyenValidation,
+        signatureNom: this.form.value.signatureNom,
+        signature: this.form.value.signature
+      };
+
+      // Submit to backend
+      this.http.post(`${environment.apiUrl}/api/auth/register`, finalData)
+        .subscribe({
+                  next: (response: any) => {
+          if (response.success) {
+            // Store client ID and email for later use
+            localStorage.setItem('clientId', response.clientId);
+            
+            // Store the registration data including email
+            const registrationData = this.registrationDataService.getRegistrationData();
+            localStorage.setItem('registrationData', JSON.stringify(registrationData));
+            
+            // Redirect to verification page (email will be pre-filled but user can change it)
+            const email = registrationData.email;
+            this.router.navigate(['/authentication/verify'], { 
+              queryParams: { email: email } 
+            });
+          } else {
+            alert(response.message || 'Erreur lors de l\'inscription');
+          }
+        },
+          error: (error) => {
+            console.error('Registration error:', error);
+            alert('Erreur lors de l\'inscription. Veuillez réessayer.');
+          }
+        });
     } else {
       this.form.markAllAsTouched();
     }
+  }
+
+  private getCompleteRegistrationData() {
+    // Get data from the registration service
+    const registrationData = this.registrationDataService.getRegistrationData();
+    
+    // Map form data to backend entity structure
+    return {
+      // I. Informations générales
+      civilite: registrationData.civility,
+      nom: registrationData.lastName,
+      prenom: registrationData.firstName,
+      nomJeuneFille: registrationData.maidenName,
+             email: registrationData.email,
+       confirmationEmail: registrationData.emailConfirm,
+       motDePasse: '', // Will be set by user after verification
+      clientBiat: registrationData.isBiatClient === 'true',
+      codeClient: registrationData.clientCode,
+      demandeCreditImmediate: registrationData.creditRequest === 'true',
+      signatureConfidentialite: registrationData.confidentialityAgreement,
+
+      // II. Coordonnées
+      paysResidence: registrationData.country,
+      adresse: registrationData.address,
+      gouvernorat: registrationData.governorate,
+      telephoneMobile: registrationData.mobilePhone,
+      telephoneDomicile: registrationData.homePhone,
+      statutLogement: registrationData.housingStatus,
+
+      // III. Etat civil
+      dateNaissance: registrationData.birthDate,
+      paysNaissance: registrationData.birthCountry,
+      communeNaissance: registrationData.birthCommune,
+      nationalite: registrationData.nationality,
+      secondeNationalite: registrationData.secondNationality,
+
+      // IV. Situation familiale
+      situationFamiliale: registrationData.maritalStatus,
+
+      // V. Situation professionnelle
+      exerceActivitePro: registrationData.hasJob === 'true',
+      domaineActivite: registrationData.jobField,
+      profession: registrationData.profession,
+      typeCompteSouhaite: registrationData.accountType,
+      revenuNetMensuel: registrationData.monthlyIncome ? parseFloat(registrationData.monthlyIncome) : null,
+
+      // VI. Alimentation du compte
+      methodesAlimentationCompte: this.getAlimentationMethods(registrationData),
+      servicesSouhaites: this.getServicesSouhaites(registrationData),
+
+      // VII. Choix de carte
+      eligibiliteCartes: registrationData.eligibiliteCartes || [],
+
+      // VIII. Versement initial
+      versementInitial: registrationData.initialDeposit ? parseFloat(registrationData.initialDeposit) : null,
+    };
+  }
+
+  private getAlimentationMethods(formData: any): string[] {
+    const methods = [];
+    if (formData.fundingRevenus) methods.push('REVENUS');
+    if (formData.fundingVirements) methods.push('VIREMENTS');
+    if (formData.fundingAutres) methods.push('AUTRES');
+    return methods;
+  }
+
+  private getServicesSouhaites(formData: any): string[] {
+    const services = [];
+    if (formData.servicePrelevements) services.push('PRELEVEMENTS');
+    if (formData.serviceCreditConso) services.push('CREDIT_CONSO');
+    if (formData.serviceCreditImmo) services.push('CREDIT_IMMO');
+    if (formData.serviceVirements) services.push('VIREMENTS');
+    if (formData.serviceEpargne) services.push('EPARGNE');
+    return services;
   }
 }

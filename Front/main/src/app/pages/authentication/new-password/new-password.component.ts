@@ -1,12 +1,13 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../config';
 
 @Component({
   selector: 'app-new-password',
@@ -14,89 +15,85 @@ import { Router, ActivatedRoute } from '@angular/router';
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    MatInputModule,
     MatFormFieldModule,
+    MatInputModule,
     MatButtonModule,
-    MatCardModule,
-    MatIconModule
+    MatCardModule
   ],
   templateUrl: './new-password.component.html',
   styleUrls: ['./new-password.component.scss']
 })
-export class NewPasswordComponent implements OnInit {
+export class NewPasswordComponent {
   form: FormGroup;
-  userEmail: string = '';
-  resetCode: string = '';
-  hidePassword = true;
-  hideConfirmPassword = true;
+  loading = false;
+  error = '';
+  success = false;
+  email = '';
 
   constructor(
-    private fb: FormBuilder, 
+    private fb: FormBuilder,
     private router: Router,
-    private route: ActivatedRoute
+    private http: HttpClient
   ) {
     this.form = this.fb.group({
-      newPassword: ['', [Validators.required, Validators.minLength(8)]],
+      newPassword: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]]
     }, { validators: this.passwordMatchValidator });
   }
 
   ngOnInit() {
-    // Get email and code from query parameters
-    this.route.queryParams.subscribe(params => {
-      this.userEmail = params['email'] || '';
-      this.resetCode = params['code'] || '';
-    });
+    // Get email from localStorage for password reset
+    this.email = localStorage.getItem('resetEmail') || '';
   }
 
-  passwordMatchValidator(control: AbstractControl): {[key: string]: any} | null {
-    const password = control.get('newPassword');
-    const confirmPassword = control.get('confirmPassword');
+  passwordMatchValidator(form: FormGroup) {
+    const password = form.get('newPassword');
+    const confirmPassword = form.get('confirmPassword');
     
     if (password && confirmPassword && password.value !== confirmPassword.value) {
-      return { 'passwordMismatch': true };
+      confirmPassword.setErrors({ passwordMismatch: true });
+      return { passwordMismatch: true };
     }
+    
     return null;
   }
 
-  onSubmit() {
+  get f() {
+    return this.form.controls;
+  }
+
+  submit() {
     if (this.form.valid) {
-      // Here you would typically call your backend API to update the password
-      console.log('Updating password for:', this.userEmail);
-      console.log('New password:', this.form.value.newPassword);
+      this.loading = true;
       
-      // Redirect to login page after successful password update
-      this.router.navigate(['/authentication/login']);
+      this.http.put(`${environment.apiUrl}/api/auth/reset-password`, {
+        email: this.email,
+        newPassword: this.form.value.newPassword
+      })
+      .subscribe({
+        next: (response: any) => {
+          this.loading = false;
+          if (response.success) {
+            this.success = true;
+            setTimeout(() => {
+              this.router.navigate(['/authentication/login']);
+            }, 3000);
+          } else {
+            this.error = response.message || 'Erreur lors de la réinitialisation';
+          }
+        },
+        error: (error) => {
+          this.loading = false;
+          console.error('Reset password error:', error);
+          this.error = 'Erreur lors de la réinitialisation du mot de passe';
+        }
+      });
     } else {
       this.form.markAllAsTouched();
     }
   }
 
-  goBackToVerify() {
-    this.router.navigate(['/authentication/verify-pwd'], {
-      queryParams: { email: this.userEmail }
-    });
-  }
-
-  getPasswordError(): string {
-    const passwordControl = this.form.get('newPassword');
-    if (passwordControl?.hasError('required')) {
-      return 'Le mot de passe est requis';
-    }
-    if (passwordControl?.hasError('minlength')) {
-      return 'Le mot de passe doit contenir au moins 8 caractères';
-    }
-    return '';
-  }
-
-  getConfirmPasswordError(): string {
-    const confirmPasswordControl = this.form.get('confirmPassword');
-    if (confirmPasswordControl?.hasError('required')) {
-      return 'La confirmation du mot de passe est requise';
-    }
-    if (this.form.hasError('passwordMismatch')) {
-      return 'Les mots de passe ne correspondent pas';
-    }
-    return '';
+  backToLogin() {
+    this.router.navigate(['/authentication/login']);
   }
 } 

@@ -43,4 +43,9 @@ public class ClientServiceImpl implements IClientService {
     public void deleteById(Long id) {
         repository.deleteById(id);
     }
+
+    @Override
+    public Optional<Client> findByEmail(String email) {
+        return repository.findByEmail(email);
+    }
 }

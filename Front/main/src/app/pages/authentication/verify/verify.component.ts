@@ -1,11 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../config';
 
 @Component({
   selector: 'app-verify',
@@ -13,43 +15,122 @@ import { Router } from '@angular/router';
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    MatInputModule,
     MatFormFieldModule,
+    MatInputModule,
     MatButtonModule,
     MatCardModule
   ],
   templateUrl: './verify.component.html',
   styleUrls: ['./verify.component.scss']
 })
-export class VerifyComponent {
+export class VerifyComponent implements OnInit {
   form: FormGroup;
-  verificationType: 'registration' | 'login' = 'registration';
+  loading = false;
+  codeSent = false;
+  error = '';
+  email = '';
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private route: ActivatedRoute,
+    private http: HttpClient
+  ) {
     this.form = this.fb.group({
-      emailCode: ['', Validators.required]
+      email: ['', [Validators.required, Validators.email]],
+      code: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6)]]
     });
   }
 
-  onSubmit() {
-    if (this.form.valid) {
-      // Here you would typically call your backend API to verify the code
-      console.log('Verification code:', this.form.value);
-      
-      if (this.verificationType === 'registration') {
-        // Redirect to document upload page after successful registration verification
-        this.router.navigate(['/authentication/upload-documents']);
-      } else {
-        // Redirect to client dashboard after successful login verification
-        this.router.navigate(['/client']);
+  ngOnInit() {
+    // Try to pre-fill email from URL parameters or localStorage
+    this.route.queryParams.subscribe(params => {
+      if (params['email']) {
+        this.email = params['email'];
+        this.form.patchValue({ email: this.email });
       }
+    });
+    
+    // If no email in URL, try localStorage
+    if (!this.email) {
+      const user = localStorage.getItem('user');
+      const clientId = localStorage.getItem('clientId');
+      
+      if (user) {
+        const userData = JSON.parse(user);
+        this.email = userData.email || '';
+        this.form.patchValue({ email: this.email });
+      } else if (clientId) {
+        const registrationData = localStorage.getItem('registrationData');
+        if (registrationData) {
+          const data = JSON.parse(registrationData);
+          this.email = data.email || '';
+          this.form.patchValue({ email: this.email });
+        }
+      }
+    }
+  }
+
+  sendVerificationCode() {
+    const email = this.form.value.email;
+    if (!email) {
+      this.error = 'Veuillez saisir votre adresse email';
+      return;
+    }
+
+    this.loading = true;
+    this.http.post(`${environment.apiUrl}/api/auth/send-verification`, { email: email })
+      .subscribe({
+        next: (response: any) => {
+          this.loading = false;
+          if (response.success) {
+            this.codeSent = true;
+            this.error = '';
+            this.email = email; // Update the email for verification
+          } else {
+            this.error = response.message || 'Erreur lors de l\'envoi du code';
+          }
+        },
+        error: (error) => {
+          this.loading = false;
+          console.error('Error sending verification code:', error);
+          this.error = 'Erreur lors de l\'envoi du code de vérification';
+        }
+      });
+  }
+
+  verifyCode() {
+    if (this.form.valid) {
+      this.loading = true;
+      
+      this.http.post(`${environment.apiUrl}/api/auth/verify-code`, {
+        email: this.form.value.email,
+        code: this.form.value.code
+      })
+      .subscribe({
+        next: (response: any) => {
+          this.loading = false;
+          if (response.success) {
+            // Redirect to set-password page with email
+            this.router.navigate(['/authentication/set-password'], {
+              queryParams: { email: this.form.value.email }
+            });
+          } else {
+            this.error = response.message || 'Code invalide';
+          }
+        },
+        error: (error) => {
+          this.loading = false;
+          console.error('Error verifying code:', error);
+          this.error = 'Erreur lors de la vérification du code';
+        }
+      });
     } else {
       this.form.markAllAsTouched();
     }
   }
 
   resendCode() {
-    // Here you would call your backend API to resend the verification code
-    console.log('Resending email code...');
+    this.sendVerificationCode();
   }
 } 

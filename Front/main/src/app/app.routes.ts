@@ -22,6 +22,11 @@ export const routes: Routes = [
         path: 'client/:id',
         loadComponent: () => import('./pages/client/client.component').then(m => m.ClientComponent),
         canActivate: [AuthGuard]
+      },
+      {
+        path: 'admin/dashboard',
+        loadComponent: () => import('./pages/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+        canActivate: [AuthGuard]
       }
     ]
   },

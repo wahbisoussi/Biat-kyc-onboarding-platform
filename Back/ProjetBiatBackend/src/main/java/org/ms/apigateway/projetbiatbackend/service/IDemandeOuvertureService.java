@@ -1,6 +1,7 @@
 package org.ms.apigateway.projetbiatbackend.service;
 
 import org.ms.apigateway.projetbiatbackend.entity.DemandeOuverture;
+import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,4 +11,5 @@ public interface IDemandeOuvertureService {
     DemandeOuverture save(DemandeOuverture demandeOuverture);
     DemandeOuverture update(Long id, DemandeOuverture demandeOuverture);
     void deleteById(Long id);
+    List<DemandeOuverture> findByStatutDemande(StatutDemande statut);
 }

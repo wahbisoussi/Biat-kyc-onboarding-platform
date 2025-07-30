@@ -1,39 +1,97 @@
-<div class="verify-container">
-  <mat-card class="verify-card">
-    <mat-card-header>
-      <mat-card-title>Vérification</mat-card-title>
-      <mat-card-subtitle>
-        Veuillez saisir le code de vérification envoyé par email
-      </mat-card-subtitle>
-    </mat-card-header>
+<div class="auth-wrapper">
+  <div class="auth-box">
+    <mat-card class="cardWithShadow boxed-auth">
+      <mat-card-content class="p-32">
+        <div class="text-center">
+          <h2 class="text-center f-w-500 f-s-16 mb-4">Vérification de votre compte</h2>
+          <p class="text-muted mb-4">
+            Veuillez saisir votre adresse email pour recevoir un code de vérification.
+            Ensuite, saisissez le code reçu pour vérifier votre compte.
+          </p>
+        </div>
 
-    <mat-card-content>
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <div class="form-row">
-          <mat-form-field appearance="outline" style="width: 100%;">
-            <mat-label>Code de vérification Email</mat-label>
-            <input matInput formControlName="emailCode" placeholder="Code à 6 chiffres" maxlength="6" />
-            <mat-error *ngIf="form.get('emailCode')?.hasError('required')">
-              Le code email est requis
+        <form [formGroup]="form" (ngSubmit)="verifyCode()" class="m-t-30">
+          <mat-form-field class="w-100 mb-3">
+            <mat-label>Adresse Email</mat-label>
+            <input 
+              matInput 
+              formControlName="email" 
+              type="email" 
+              placeholder="votre@email.com"
+              [disabled]="loading"
+            />
+            <mat-error *ngIf="form.get('email')?.errors?.['required']">
+              L'adresse email est requise
+            </mat-error>
+            <mat-error *ngIf="form.get('email')?.errors?.['email']">
+              Veuillez saisir une adresse email valide
             </mat-error>
           </mat-form-field>
-        </div>
 
-        <div class="form-actions">
-          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
-            Continuer
-          </button>
-        </div>
-      </form>
+          <mat-form-field class="w-100 mb-3">
+            <mat-label>Code de vérification</mat-label>
+            <input 
+              matInput 
+              formControlName="code" 
+              type="text" 
+              maxlength="6"
+              placeholder="123456"
+              [disabled]="loading"
+            />
+            <mat-error *ngIf="form.get('code')?.errors?.['required']">
+              Le code de vérification est requis
+            </mat-error>
+            <mat-error *ngIf="form.get('code')?.errors?.['minlength']">
+              Le code doit contenir 6 chiffres
+            </mat-error>
+            <mat-error *ngIf="form.get('code')?.errors?.['maxlength']">
+              Le code doit contenir 6 chiffres
+            </mat-error>
+          </mat-form-field>
 
-      <div class="resend-section">
-        <p>Vous n'avez pas reçu le code ?</p>
-        <div class="resend-buttons">
-          <button mat-stroked-button color="primary" (click)="resendCode()">
-            Renvoyer le code Email
+          <div *ngIf="error" class="alert alert-danger mb-3">
+            {{ error }}
+          </div>
+
+          <div *ngIf="codeSent" class="alert alert-success mb-3">
+            Code envoyé avec succès !
+          </div>
+
+          <button 
+            type="button" 
+            mat-flat-button 
+            color="primary" 
+            class="w-100 mb-3"
+            (click)="sendVerificationCode()"
+            [disabled]="!form.get('email')?.valid || loading"
+          >
+            <span *ngIf="loading">Envoi...</span>
+            <span *ngIf="!loading">Envoyer le code de vérification</span>
           </button>
-        </div>
-      </div>
-    </mat-card-content>
-  </mat-card>
+
+          <button 
+            type="submit" 
+            mat-flat-button 
+            color="accent" 
+            class="w-100 mb-3"
+            [disabled]="form.invalid || loading"
+          >
+            <span *ngIf="loading">Vérification...</span>
+            <span *ngIf="!loading">Vérifier le code</span>
+          </button>
+
+          <button 
+            type="button" 
+            mat-stroked-button 
+            class="w-100"
+            (click)="resendCode()"
+            [disabled]="loading"
+          >
+            <span *ngIf="loading">Envoi...</span>
+            <span *ngIf="!loading">Renvoyer le code</span>
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
 </div> 

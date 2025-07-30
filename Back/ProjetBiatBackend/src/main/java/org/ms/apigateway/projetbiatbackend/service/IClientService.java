@@ -9,4 +9,5 @@ public interface IClientService {
     Client save(Client client);
     Client update(Long id, Client client);
     void deleteById(Long id);
+    Optional<Client> findByEmail(String email);
 }
