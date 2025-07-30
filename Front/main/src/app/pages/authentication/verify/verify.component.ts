@@ -27,15 +27,14 @@ export class VerifyComponent {
 
   constructor(private fb: FormBuilder, private router: Router) {
     this.form = this.fb.group({
-      emailCode: ['', Validators.required],
-      smsCode: ['', Validators.required]
+      emailCode: ['', Validators.required]
     });
   }
 
   onSubmit() {
     if (this.form.valid) {
-      // Here you would typically call your backend API to verify the codes
-      console.log('Verification codes:', this.form.value);
+      // Here you would typically call your backend API to verify the code
+      console.log('Verification code:', this.form.value);
       
       if (this.verificationType === 'registration') {
         // Redirect to document upload page after successful registration verification
@@ -49,8 +48,8 @@ export class VerifyComponent {
     }
   }
 
-  resendCode(type: 'email' | 'sms') {
+  resendCode() {
     // Here you would call your backend API to resend the verification code
-    console.log(`Resending ${type} code...`);
+    console.log('Resending email code...');
   }
 } 

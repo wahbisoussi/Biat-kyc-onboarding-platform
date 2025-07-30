@@ -3,7 +3,7 @@
     <mat-card-header>
       <mat-card-title>Vérification</mat-card-title>
       <mat-card-subtitle>
-        Veuillez saisir les codes de vérification envoyés par email et SMS
+        Veuillez saisir le code de vérification envoyé par email
       </mat-card-subtitle>
     </mat-card-header>
 
@@ -19,16 +19,6 @@
           </mat-form-field>
         </div>
 
-        <div class="form-row">
-          <mat-form-field appearance="outline" style="width: 100%;">
-            <mat-label>Code de vérification SMS</mat-label>
-            <input matInput formControlName="smsCode" placeholder="Code à 6 chiffres" maxlength="6" />
-            <mat-error *ngIf="form.get('smsCode')?.hasError('required')">
-              Le code SMS est requis
-            </mat-error>
-          </mat-form-field>
-        </div>
-
         <div class="form-actions">
           <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
             Continuer
@@ -37,13 +27,10 @@
       </form>
 
       <div class="resend-section">
-        <p>Vous n'avez pas reçu les codes ?</p>
+        <p>Vous n'avez pas reçu le code ?</p>
         <div class="resend-buttons">
-          <button mat-stroked-button color="primary" (click)="resendCode('email')">
+          <button mat-stroked-button color="primary" (click)="resendCode()">
             Renvoyer le code Email
-          </button>
-          <button mat-stroked-button color="primary" (click)="resendCode('sms')">
-            Renvoyer le code SMS
           </button>
         </div>
       </div>
