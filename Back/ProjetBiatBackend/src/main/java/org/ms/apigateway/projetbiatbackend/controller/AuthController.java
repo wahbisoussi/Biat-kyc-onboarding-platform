@@ -339,7 +339,7 @@ public class AuthController {
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
             response.put("message", "Configuration SMTP chargée avec succès");
-            response.put("host", "smtp.office365.com");
+            response.put("host", "smtp.sendgrid.net");
             response.put("port", "587");
             return ResponseEntity.ok(response);
         } catch (Exception e) {

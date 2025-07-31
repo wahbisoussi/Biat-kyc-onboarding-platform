@@ -13,7 +13,7 @@ public class EmailService {
 
     public void sendEmail(String to, String subject, String text) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("wahbi.soussi@gmail.com");
+        message.setFrom("wahbi.soussi@gmail.com"); // Use your SendGrid account email
         message.setTo(to);
         message.setSubject(subject);
         message.setText(text);
