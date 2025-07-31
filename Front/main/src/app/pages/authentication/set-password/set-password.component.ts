@@ -81,13 +81,19 @@ export class SetPasswordComponent implements OnInit {
     if (this.form.valid) {
       this.loading = true;
       
-      this.http.put(`${environment.apiUrl}/api/auth/set-password`, {
+      const requestData = {
         email: this.email,
         newPassword: this.form.value.password
-      })
+      };
+      
+      console.log('Setting password for email:', this.email);
+      console.log('Request data:', requestData);
+      
+      this.http.put(`${environment.apiUrl}/api/auth/set-password`, requestData)
       .subscribe({
         next: (response: any) => {
           this.loading = false;
+          console.log('Password set response:', response);
           if (response.success) {
             this.success = true;
             // Clear any stored registration data
@@ -105,7 +111,8 @@ export class SetPasswordComponent implements OnInit {
         error: (error) => {
           this.loading = false;
           console.error('Error setting password:', error);
-          this.error = 'Erreur lors de la définition du mot de passe';
+          console.error('Error details:', error.error);
+          this.error = error.error?.message || 'Erreur lors de la définition du mot de passe';
         }
       });
     } else {

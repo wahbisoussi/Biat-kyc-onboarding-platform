@@ -141,27 +141,26 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
         signature: this.form.value.signature
       };
 
+      console.log('Sending registration data to backend:', finalData);
+
       // Submit to backend
       this.http.post(`${environment.apiUrl}/api/auth/register`, finalData)
         .subscribe({
-                  next: (response: any) => {
-          if (response.success) {
-            // Store client ID and email for later use
-            localStorage.setItem('clientId', response.clientId);
-            
-            // Store the registration data including email
-            const registrationData = this.registrationDataService.getRegistrationData();
-            localStorage.setItem('registrationData', JSON.stringify(registrationData));
-            
-            // Redirect to verification page (email will be pre-filled but user can change it)
-            const email = registrationData.email;
-            this.router.navigate(['/authentication/verify'], { 
-              queryParams: { email: email } 
-            });
-          } else {
-            alert(response.message || 'Erreur lors de l\'inscription');
-          }
-        },
+          next: (response: any) => {
+            if (response.success) {
+              // Store the registration data including email
+              const registrationData = this.registrationDataService.getRegistrationData();
+              localStorage.setItem('registrationData', JSON.stringify(registrationData));
+              
+              // Redirect to verification page (email will be pre-filled but user can change it)
+              const email = response.email || registrationData.email;
+              this.router.navigate(['/authentication/verify'], { 
+                queryParams: { email: email } 
+              });
+            } else {
+              alert(response.message || 'Erreur lors de l\'inscription');
+            }
+          },
           error: (error) => {
             console.error('Registration error:', error);
             alert('Erreur lors de l\'inscription. Veuillez réessayer.');
@@ -176,6 +175,8 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
     // Get data from the registration service
     const registrationData = this.registrationDataService.getRegistrationData();
     
+    console.log('Raw registration data from service:', registrationData);
+    
     // Map form data to backend entity structure
     return {
       // I. Informations générales
@@ -183,18 +184,15 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
       nom: registrationData.lastName,
       prenom: registrationData.firstName,
       nomJeuneFille: registrationData.maidenName,
-             email: registrationData.email,
-       confirmationEmail: registrationData.emailConfirm,
-       motDePasse: '', // Will be set by user after verification
+      email: registrationData.email,
+      confirmationEmail: registrationData.emailConfirm,
+      motDePasse: '', // Will be set by user after verification
       clientBiat: registrationData.isBiatClient === 'true',
       codeClient: registrationData.clientCode,
       demandeCreditImmediate: registrationData.creditRequest === 'true',
       signatureConfidentialite: registrationData.confidentialityAgreement,
 
-      // II. Coordonnées
-      paysResidence: registrationData.country,
-      adresse: registrationData.address,
-      gouvernorat: registrationData.governorate,
+      // II. Coordonnées - Note: adresse is a separate entity, not a string
       telephoneMobile: registrationData.mobilePhone,
       telephoneDomicile: registrationData.homePhone,
       statutLogement: registrationData.housingStatus,

@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -38,56 +40,28 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> registerClient(@RequestBody Map<String, Object> registrationData) {
         try {
-            // Extract client data from registration data
-            Client client = new Client();
-            client.setCivilite((String) registrationData.get("civilite"));
-            client.setNom((String) registrationData.get("nom"));
-            client.setPrenom((String) registrationData.get("prenom"));
-            client.setEmail((String) registrationData.get("email"));
-            // Password will be set later after verification
-            client.setMotDePasse("");
-            client.setConfirmationEmail((String) registrationData.get("confirmationEmail"));
-            client.setClientBiat((Boolean) registrationData.get("clientBiat"));
-            client.setCodeClient((String) registrationData.get("codeClient"));
-            client.setDemandeCreditImmediate((Boolean) registrationData.get("demandeCreditImmediate"));
-            client.setSignatureConfidentialite((Boolean) registrationData.get("signatureConfidentialite"));
-            client.setDateNaissance(registrationData.get("dateNaissance") != null ? 
-                LocalDate.parse((String) registrationData.get("dateNaissance")) : null);
-            client.setPaysNaissance((String) registrationData.get("paysNaissance"));
-            client.setCommuneNaissance((String) registrationData.get("communeNaissance"));
-            client.setNationalite((String) registrationData.get("nationalite"));
-            client.setSecondeNationalite((String) registrationData.get("secondeNationalite"));
-            client.setExerceActivitePro((Boolean) registrationData.get("exerceActivitePro"));
-            client.setDomaineActivite((String) registrationData.get("domaineActivite"));
-            client.setProfession((String) registrationData.get("profession"));
-            client.setRevenuNetMensuel(registrationData.get("revenuNetMensuel") != null ? 
-                Double.parseDouble(registrationData.get("revenuNetMensuel").toString()) : null);
-            client.setTelephoneMobile((String) registrationData.get("telephoneMobile"));
-            client.setTelephoneDomicile((String) registrationData.get("telephoneDomicile"));
-            client.setSignatureNom((String) registrationData.get("signatureNom"));
-
-            // Save the client
-            Client savedClient = clientService.save(client);
-
-            // Create DemandeOuverture
-            DemandeOuverture demande = DemandeOuverture.builder()
-                    .client(savedClient)
-                    .dateDemande(LocalDate.now())
-                    .statutDemande(StatutDemande.EN_ATTENTE)
-                    .build();
+            System.out.println("=== REGISTRATION START ===");
+            System.out.println("Registration data received: " + registrationData);
             
-            demandeOuvertureService.save(demande);
-
-            // Send welcome email
-            emailService.sendWelcomeEmail(client.getEmail(), client.getPrenom() + " " + client.getNom());
+            // Store registration data temporarily (don't save to DB yet)
+            String email = (String) registrationData.get("email");
+            System.out.println("Email extracted: " + email);
+            
+            // Store in verification service for later use
+            verificationService.storeRegistrationData(email, registrationData);
+            
+            System.out.println("Registration data stored temporarily for email: " + email);
+            System.out.println("=== REGISTRATION END ===");
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("message", "Inscription réussie");
-            response.put("clientId", savedClient.getId());
+            response.put("message", "Données d'inscription reçues. Veuillez vérifier votre email.");
+            response.put("email", email);
 
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            System.err.println("Error in registration: " + e.getMessage());
+            e.printStackTrace();
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
             response.put("message", "Erreur lors de l'inscription: " + e.getMessage());
@@ -219,8 +193,20 @@ public class AuthController {
             
             Map<String, Object> response = new HashMap<>();
             if (isValid) {
-                response.put("success", true);
-                response.put("message", "Code vérifié avec succès");
+                try {
+                    // Save the client to database after successful verification
+                    Client savedClient = verificationService.saveClientAfterVerification(email);
+                    
+                    response.put("success", true);
+                    response.put("message", "Code vérifié avec succès. Client enregistré.");
+                    response.put("clientId", savedClient.getId());
+                    response.put("redirectUrl", "/authentication/pending");
+                } catch (Exception e) {
+                    System.err.println("Error saving client after verification: " + e.getMessage());
+                    e.printStackTrace();
+                    response.put("success", false);
+                    response.put("message", "Erreur lors de l'enregistrement du client: " + e.getMessage());
+                }
             } else {
                 response.put("success", false);
                 response.put("message", "Code invalide");
@@ -274,36 +260,7 @@ public class AuthController {
         }
     }
 
-    @PutMapping("/set-password")
-    public ResponseEntity<Map<String, Object>> setPassword(@RequestBody Map<String, String> request) {
-        String email = request.get("email");
-        String newPassword = request.get("newPassword");
-        
-        if (email != null && newPassword != null) {
-            // Check if it's a client
-            Optional<Client> client = clientService.findByEmail(email);
-            
-            if (client.isPresent()) {
-                client.get().setMotDePasse(newPassword);
-                clientService.save(client.get());
-                
-                Map<String, Object> response = new HashMap<>();
-                response.put("success", true);
-                response.put("message", "Mot de passe défini avec succès");
-                return ResponseEntity.ok(response);
-            } else {
-                Map<String, Object> response = new HashMap<>();
-                response.put("success", false);
-                response.put("message", "Aucun compte client trouvé avec cet email");
-                return ResponseEntity.badRequest().body(response);
-            }
-        } else {
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", false);
-            response.put("message", "Email et nouveau mot de passe requis");
-            return ResponseEntity.badRequest().body(response);
-        }
-    }
+
 
     @PostMapping("/test-email")
     public ResponseEntity<Map<String, Object>> testEmail(@RequestBody Map<String, String> request) {
@@ -346,6 +303,31 @@ public class AuthController {
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
             response.put("message", "Erreur de configuration SMTP: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    @GetMapping("/debug/clients")
+    public ResponseEntity<Map<String, Object>> debugClients() {
+        try {
+            List<Client> clients = clientService.findAll();
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("totalClients", clients.size());
+            response.put("clients", clients.stream().map(client -> {
+                Map<String, Object> clientInfo = new HashMap<>();
+                clientInfo.put("id", client.getId());
+                clientInfo.put("email", client.getEmail());
+                clientInfo.put("nom", client.getNom());
+                clientInfo.put("prenom", client.getPrenom());
+                clientInfo.put("motDePasse", client.getMotDePasse() != null ? "SET" : "NOT_SET");
+                return clientInfo;
+            }).collect(Collectors.toList()));
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors de la récupération des clients: " + e.getMessage());
             return ResponseEntity.badRequest().body(response);
         }
     }

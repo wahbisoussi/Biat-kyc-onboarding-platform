@@ -111,10 +111,16 @@ export class VerifyComponent implements OnInit {
         next: (response: any) => {
           this.loading = false;
           if (response.success) {
-            // Redirect to set-password page with email
-            this.router.navigate(['/authentication/set-password'], {
-              queryParams: { email: this.form.value.email }
-            });
+            // Store client ID if provided
+            if (response.clientId) {
+              localStorage.setItem('clientId', response.clientId.toString());
+            }
+            
+            // Clear registration data
+            localStorage.removeItem('registrationData');
+            
+            // Redirect directly to pending page
+            this.router.navigate(['/authentication/pending']);
           } else {
             this.error = response.message || 'Code invalide';
           }

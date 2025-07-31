@@ -28,11 +28,14 @@ public class EmailService {
         sendEmail(to, subject, text);
     }
 
-    public void sendWelcomeEmail(String to, String clientName) {
-        String subject = "Bienvenue chez BIAT";
+    public void sendWelcomeEmail(String to, String clientName, String password) {
+        String subject = "Bienvenue chez BIAT - Compte créé avec succès";
         String text = "Bonjour " + clientName + ",\n\n" +
-                     "Votre demande d'ouverture de compte a été reçue et est en cours de traitement.\n" +
-                     "Nous vous contacterons bientôt pour la suite.\n\n" +
+                     "Votre demande d'ouverture de compte a été reçue et est en cours de traitement.\n\n" +
+                     "Vos informations de connexion temporaires :\n" +
+                     "Email : " + to + "\n" +
+                     "Mot de passe temporaire : " + password + "\n\n" +
+                     "Vous pouvez vous connecter avec ces informations en attendant le traitement de votre dossier.\n\n" +
                      "Cordialement,\nL'équipe BIAT";
         sendEmail(to, subject, text);
     }
