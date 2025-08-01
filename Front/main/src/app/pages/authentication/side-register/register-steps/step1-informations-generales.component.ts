@@ -7,6 +7,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step1-informations-generales',
@@ -26,7 +27,11 @@ import { Router } from '@angular/router';
 export class Step1InformationsGeneralesComponent {
   form: FormGroup;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       civilite: ['', Validators.required],
       nom: ['', Validators.required],
@@ -43,6 +48,9 @@ export class Step1InformationsGeneralesComponent {
 
   nextStep() {
     if (this.form.valid) {
+      // Save form data to registration service
+      this.registrationDataService.updateRegistrationData(this.form.value);
+      console.log('Step 1 data saved:', this.form.value);
       this.router.navigate(['../step-2']);
     } else {
       this.form.markAllAsTouched();

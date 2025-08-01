@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step7-choix-carte',
@@ -42,7 +43,10 @@ export class Step7ChoixCarteComponent {
     }
   ];
 
-  constructor(private fb: FormBuilder) {
+  constructor(
+    private fb: FormBuilder,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       eligibiliteCartes: [[], Validators.required], // Changed to array for multi-selection
     });
@@ -73,6 +77,9 @@ export class Step7ChoixCarteComponent {
 
   nextStep() {
     if (this.form.valid) {
+      // Save form data to registration service
+      this.registrationDataService.updateRegistrationData(this.form.value);
+      console.log('Step 7 data saved:', this.form.value);
       this.next.emit();
     } else {
       this.form.markAllAsTouched();

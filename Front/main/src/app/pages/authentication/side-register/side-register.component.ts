@@ -11,6 +11,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCard } from "@angular/material/card";
 import { MatOption } from "@angular/material/core";
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../config';
+import { RegistrationDataService } from '../../../services/registration-data.service';
 
 @Component({
   selector: 'app-side-register',
@@ -68,71 +71,60 @@ export class SideRegisterComponent {
 
   registerForm: FormGroup;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router,
+    private http: HttpClient,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.registerForm = this.fb.group({
-      // I. Informations générales
-      civility: ['', Validators.required],
-      lastName: ['', Validators.required],
-      firstName: ['', Validators.required],
-      maidenName: [''],
+      // I. Informations générales - Updated field names to match backend
+      civilite: ['', Validators.required],
+      nom: ['', Validators.required],
+      prenom: ['', Validators.required],
+      nomJeuneFille: [''],
       email: ['', [Validators.required, Validators.email]],
-      emailConfirm: ['', [Validators.required, Validators.email]],
-      isBiatClient: ['', Validators.required],
-      clientCode: [''],
-      creditRequest: ['', Validators.required],
-      confidentialityAgreement: [false, Validators.requiredTrue],
+      confirmationEmail: ['', [Validators.required, Validators.email]],
+      clientBiat: [null, Validators.required],
+      codeClient: [''],
+      demandeCreditImmediate: [null, Validators.required],
+      signatureConfidentialite: [false, Validators.requiredTrue],
 
       // II. Coordonnées
-      country: ['', Validators.required],
-      address: ['', Validators.required],
-      governorate: ['', Validators.required],
-      mobilePhone: ['', Validators.required],
-      homePhone: [''],
-      housingStatus: ['', Validators.required],
+      telephoneMobile: ['', Validators.required],
+      telephoneDomicile: [''],
+      statutLogement: ['', Validators.required],
 
       // III. Etat civil
-      birthDate: ['', Validators.required],
-      birthCountry: ['', Validators.required],
-      birthCommune: ['', Validators.required],
-      nationality: ['', Validators.required],
-      secondNationality: [''],
+      dateNaissance: ['', Validators.required],
+      paysNaissance: ['', Validators.required],
+      communeNaissance: ['', Validators.required],
+      nationalite: ['', Validators.required],
+      secondeNationalite: [''],
 
       // IV. Situation familiale
-      maritalStatus: ['', Validators.required],
+      situationFamiliale: ['', Validators.required],
 
       // V. Situation professionnelle
-      hasJob: ['', Validators.required],
-      jobField: [''],
+      exerceActivitePro: [null, Validators.required],
+      domaineActivite: [''],
       profession: [''],
-      accountType: ['', Validators.required],
-      companyCreationDate: [''],
-      companyEndDate: [''],
-      activityCode: [''],
-      annualRevenue: [''],
-      employeeCount: [''],
-      activityCountry: [''],
-      monthlyIncome: [''],
+      typeCompteSouhaite: ['', Validators.required],
+      revenuNetMensuel: [''],
 
       // VI. Alimentation du compte
-      fundingRevenus: [false],
-      fundingVirements: [false],
-      fundingAutres: [false],
-      servicePrelevements: [false],
-      serviceCreditConso: [false],
-      serviceCreditImmo: [false],
-      serviceVirements: [false],
-      serviceEpargne: [false],
+      methodesAlimentationCompte: [[], Validators.required],
+      servicesSouhaites: [[], Validators.required],
 
       // VII. Choix de carte
       eligibiliteCartes: [[], Validators.required],
 
       // VIII. Versement initial
-      initialDeposit: [''],
+      versementInitial: [''],
 
       // IX. Récapitulatif
-      validationMethod: [''],
-      certifyInfo: [false, Validators.requiredTrue],
-      signatureElectronique: ['', Validators.required]
+      signatureNom: ['', Validators.required],
+      certifyInfo: [false, Validators.requiredTrue]
     });
   }
 
@@ -164,6 +156,11 @@ export class SideRegisterComponent {
       // Validate current step before proceeding
       const controls = this.getStepControls(this.currentStep);
       if (controls.every(ctrl => this.registerForm.get(ctrl)?.valid)) {
+        // Save current step data to registration service
+        const stepData = this.getStepData(this.currentStep);
+        this.registrationDataService.updateRegistrationData(stepData);
+        console.log(`Step ${this.currentStep + 1} data saved:`, stepData);
+        
         this.currentStep++;
       } else {
         controls.forEach(ctrl => this.registerForm.get(ctrl)?.markAsTouched());
@@ -179,11 +176,37 @@ export class SideRegisterComponent {
 
   onSubmit() {
     if (this.registerForm.valid) {
-      // Submit logic here
-      console.log('Registration data:', this.registerForm.value);
+      // Save final step data
+      const finalStepData = this.getStepData(this.currentStep);
+      this.registrationDataService.updateRegistrationData(finalStepData);
       
-      // Redirect to verification page
-      this.router.navigate(['/authentication/verify']);
+      // Get complete registration data
+      const registrationData = this.registrationDataService.getRegistrationData();
+      
+      console.log('Sending registration data to backend:', registrationData);
+      
+      // Submit to backend
+      this.http.post(`${environment.apiUrl}/api/auth/register`, registrationData)
+        .subscribe({
+          next: (response: any) => {
+            if (response.success) {
+              // Store the registration data including email
+              localStorage.setItem('registrationData', JSON.stringify(registrationData));
+              
+              // Redirect to verification page
+              const email = response.email || registrationData.email;
+              this.router.navigate(['/authentication/verify'], { 
+                queryParams: { email: email } 
+              });
+            } else {
+              alert(response.message || 'Erreur lors de l\'inscription');
+            }
+          },
+          error: (error) => {
+            console.error('Registration error:', error);
+            alert('Erreur lors de l\'inscription. Veuillez réessayer.');
+          }
+        });
     } else {
       // Mark all as touched to show errors
       Object.values(this.registerForm.controls).forEach(ctrl => ctrl.markAsTouched());
@@ -194,30 +217,73 @@ export class SideRegisterComponent {
   getStepControls(step: number): string[] {
     switch (step) {
       case 0: return [
-        'civility', 'lastName', 'firstName', 'maidenName', 'email', 'emailConfirm',
-        'isBiatClient', 'clientCode', 'creditRequest', 'confidentialityAgreement'
+        'civilite', 'nom', 'prenom', 'nomJeuneFille', 'email', 'confirmationEmail',
+        'clientBiat', 'codeClient', 'demandeCreditImmediate', 'signatureConfidentialite'
       ];
       case 1: return [
-        'country', 'address', 'governorate', 'mobilePhone', 'homePhone', 'housingStatus'
+        'telephoneMobile', 'telephoneDomicile', 'statutLogement'
       ];
       case 2: return [
-        'birthDate', 'birthCountry', 'birthCommune', 'nationality', 'secondNationality'
+        'dateNaissance', 'paysNaissance', 'communeNaissance', 'nationalite', 'secondeNationalite'
       ];
-      case 3: return ['maritalStatus'];
+      case 3: return ['situationFamiliale'];
       case 4: return [
-        'hasJob', 'jobField', 'profession', 'accountType', 'companyCreationDate',
-        'companyEndDate', 'activityCode', 'annualRevenue', 'employeeCount',
-        'activityCountry', 'monthlyIncome'
+        'exerceActivitePro', 'domaineActivite', 'profession', 'typeCompteSouhaite', 'revenuNetMensuel'
       ];
       case 5: return [
-        'fundingRevenus', 'fundingVirements', 'fundingAutres',
-        'servicePrelevements', 'serviceCreditConso', 'serviceCreditImmo',
-        'serviceVirements', 'serviceEpargne'
+        'methodesAlimentationCompte', 'servicesSouhaites'
       ];
       case 6: return ['eligibiliteCartes'];
-      case 7: return ['initialDeposit'];
-      case 8: return ['validationMethod', 'certifyInfo', 'signatureElectronique'];
+      case 7: return ['versementInitial'];
+      case 8: return ['signatureNom', 'certifyInfo'];
       default: return [];
     }
+  }
+
+  // Helper: Get step data for registration service
+  getStepData(step: number): any {
+    const stepData: any = {};
+    const controls = this.getStepControls(step);
+    
+    controls.forEach(controlName => {
+      const control = this.registerForm.get(controlName);
+      if (control) {
+        stepData[controlName] = control.value;
+      }
+    });
+    
+    return stepData;
+  }
+
+  // Helper: Handle method changes
+  onMethodChange(event: any, method: string) {
+    const currentMethods = this.registerForm.get('methodesAlimentationCompte')?.value || [];
+    if (event.checked) {
+      if (!currentMethods.includes(method)) {
+        currentMethods.push(method);
+      }
+    } else {
+      const index = currentMethods.indexOf(method);
+      if (index > -1) {
+        currentMethods.splice(index, 1);
+      }
+    }
+    this.registerForm.get('methodesAlimentationCompte')?.setValue(currentMethods);
+  }
+
+  // Helper: Handle service changes
+  onServiceChange(event: any, service: string) {
+    const currentServices = this.registerForm.get('servicesSouhaites')?.value || [];
+    if (event.checked) {
+      if (!currentServices.includes(service)) {
+        currentServices.push(service);
+      }
+    } else {
+      const index = currentServices.indexOf(service);
+      if (index > -1) {
+        currentServices.splice(index, 1);
+      }
+    }
+    this.registerForm.get('servicesSouhaites')?.setValue(currentServices);
   }
 }

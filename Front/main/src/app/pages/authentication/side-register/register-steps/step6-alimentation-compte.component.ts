@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step6-alimentation-compte',
@@ -33,7 +34,11 @@ export class Step6AlimentationCompteComponent {
     { label: 'Epargne', value: 'EPARGNE' }
   ];
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       methodesAlimentationCompte: this.fb.array([], Validators.required),
       servicesSouhaites: this.fb.array([], Validators.required),
@@ -51,7 +56,14 @@ export class Step6AlimentationCompteComponent {
   }
 
   nextStep() {
-    this.router.navigate(['../step-7']);
+    if (this.form.valid) {
+      // Save form data to registration service
+      this.registrationDataService.updateRegistrationData(this.form.value);
+      console.log('Step 6 data saved:', this.form.value);
+      this.router.navigate(['../step-7']);
+    } else {
+      this.form.markAllAsTouched();
+    }
   }
 
   prevStep() {

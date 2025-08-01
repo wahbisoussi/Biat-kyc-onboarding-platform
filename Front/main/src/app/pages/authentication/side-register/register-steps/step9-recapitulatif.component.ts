@@ -180,67 +180,53 @@ export class Step9RecapitulatifComponent implements AfterViewInit {
     // Map form data to backend entity structure
     return {
       // I. Informations générales
-      civilite: registrationData.civility,
-      nom: registrationData.lastName,
-      prenom: registrationData.firstName,
-      nomJeuneFille: registrationData.maidenName,
+      civilite: registrationData.civilite,
+      nom: registrationData.nom,
+      prenom: registrationData.prenom,
+      nomJeuneFille: registrationData.nomJeuneFille,
       email: registrationData.email,
-      confirmationEmail: registrationData.emailConfirm,
+      confirmationEmail: registrationData.confirmationEmail,
       motDePasse: '', // Will be set by user after verification
-      clientBiat: registrationData.isBiatClient === 'true',
-      codeClient: registrationData.clientCode,
-      demandeCreditImmediate: registrationData.creditRequest === 'true',
-      signatureConfidentialite: registrationData.confidentialityAgreement,
+      clientBiat: registrationData.clientBiat,
+      codeClient: registrationData.codeClient,
+      demandeCreditImmediate: registrationData.demandeCreditImmediate,
+      signatureConfidentialite: registrationData.signatureConfidentialite,
 
-      // II. Coordonnées - Note: adresse is a separate entity, not a string
-      telephoneMobile: registrationData.mobilePhone,
-      telephoneDomicile: registrationData.homePhone,
-      statutLogement: registrationData.housingStatus,
+      // II. Coordonnées - Handle nested adresse structure
+      telephoneMobile: registrationData.telephoneMobile,
+      telephoneDomicile: registrationData.telephoneDomicile,
+      statutLogement: registrationData.statutLogement,
+      // Address data (will be handled separately if needed)
+      adresse: registrationData.adresse,
 
       // III. Etat civil
-      dateNaissance: registrationData.birthDate,
-      paysNaissance: registrationData.birthCountry,
-      communeNaissance: registrationData.birthCommune,
-      nationalite: registrationData.nationality,
-      secondeNationalite: registrationData.secondNationality,
+      dateNaissance: registrationData.dateNaissance,
+      paysNaissance: registrationData.paysNaissance,
+      communeNaissance: registrationData.communeNaissance,
+      nationalite: registrationData.nationalite,
+      secondeNationalite: registrationData.secondeNationalite,
 
       // IV. Situation familiale
-      situationFamiliale: registrationData.maritalStatus,
+      situationFamiliale: registrationData.situationFamiliale,
 
       // V. Situation professionnelle
-      exerceActivitePro: registrationData.hasJob === 'true',
-      domaineActivite: registrationData.jobField,
+      exerceActivitePro: registrationData.exerceActivitePro,
+      domaineActivite: registrationData.domaineActivite,
       profession: registrationData.profession,
-      typeCompteSouhaite: registrationData.accountType,
-      revenuNetMensuel: registrationData.monthlyIncome ? parseFloat(registrationData.monthlyIncome) : null,
+      typeCompteSouhaite: registrationData.typeCompteSouhaite,
+      revenuNetMensuel: registrationData.revenuNetMensuel ? parseFloat(registrationData.revenuNetMensuel) : null,
 
       // VI. Alimentation du compte
-      methodesAlimentationCompte: this.getAlimentationMethods(registrationData),
-      servicesSouhaites: this.getServicesSouhaites(registrationData),
+      methodesAlimentationCompte: registrationData.methodesAlimentationCompte || [],
+      servicesSouhaites: registrationData.servicesSouhaites || [],
 
       // VII. Choix de carte
       eligibiliteCartes: registrationData.eligibiliteCartes || [],
 
-      // VIII. Versement initial
-      versementInitial: registrationData.initialDeposit ? parseFloat(registrationData.initialDeposit) : null,
+      // VIII. Versement initial - Handle nested structure
+      versementInitial: registrationData.versementInitial,
     };
   }
 
-  private getAlimentationMethods(formData: any): string[] {
-    const methods = [];
-    if (formData.fundingRevenus) methods.push('REVENUS');
-    if (formData.fundingVirements) methods.push('VIREMENTS');
-    if (formData.fundingAutres) methods.push('AUTRES');
-    return methods;
-  }
 
-  private getServicesSouhaites(formData: any): string[] {
-    const services = [];
-    if (formData.servicePrelevements) services.push('PRELEVEMENTS');
-    if (formData.serviceCreditConso) services.push('CREDIT_CONSO');
-    if (formData.serviceCreditImmo) services.push('CREDIT_IMMO');
-    if (formData.serviceVirements) services.push('VIREMENTS');
-    if (formData.serviceEpargne) services.push('EPARGNE');
-    return services;
-  }
 }

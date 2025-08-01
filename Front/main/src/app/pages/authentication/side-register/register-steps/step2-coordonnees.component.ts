@@ -7,6 +7,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step2-coordonnees',
@@ -26,7 +27,11 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 export class Step2CoordonneesComponent {
   form: FormGroup;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       adresse: this.fb.group({
         paysResidence: ['', Validators.required],
@@ -41,6 +46,9 @@ export class Step2CoordonneesComponent {
 
   nextStep() {
     if (this.form.valid) {
+      // Save form data to registration service
+      this.registrationDataService.updateRegistrationData(this.form.value);
+      console.log('Step 2 data saved:', this.form.value);
       this.router.navigate(['../step-3']);
     } else {
       this.form.markAllAsTouched();

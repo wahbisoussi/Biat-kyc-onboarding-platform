@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step8-versement-initial',
@@ -29,7 +30,11 @@ export class Step8VersementInitialComponent {
     { label: 'Chèque', value: 'CHEQUE' }
   ];
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       versementInitial: this.fb.group({
         montant: ['', Validators.required],
@@ -39,7 +44,14 @@ export class Step8VersementInitialComponent {
   }
 
   nextStep() {
-    this.router.navigate(['../step-9']);
+    if (this.form.valid) {
+      // Save form data to registration service
+      this.registrationDataService.updateRegistrationData(this.form.value);
+      console.log('Step 8 data saved:', this.form.value);
+      this.router.navigate(['../step-9']);
+    } else {
+      this.form.markAllAsTouched();
+    }
   }
 
   prevStep() {

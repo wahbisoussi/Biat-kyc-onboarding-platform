@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step4-situation-familiale',
@@ -20,7 +21,11 @@ import { Router } from '@angular/router';
 export class Step4SituationFamilialeComponent {
   form: FormGroup;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       situationFamiliale: ['', Validators.required],
     });
@@ -28,6 +33,9 @@ export class Step4SituationFamilialeComponent {
 
   nextStep() {
     if (this.form.valid) {
+      // Save form data to registration service
+      this.registrationDataService.updateRegistrationData(this.form.value);
+      console.log('Step 4 data saved:', this.form.value);
       this.router.navigate(['../step-5']);
     } else {
       this.form.markAllAsTouched();

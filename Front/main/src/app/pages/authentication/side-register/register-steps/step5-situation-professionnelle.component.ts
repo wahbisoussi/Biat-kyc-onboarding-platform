@@ -7,6 +7,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
+import { RegistrationDataService } from '../../../../services/registration-data.service';
 
 @Component({
   selector: 'app-step5-situation-professionnelle',
@@ -26,7 +27,11 @@ import { Router } from '@angular/router';
 export class Step5SituationProfessionnelleComponent {
   form: FormGroup;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder, 
+    private router: Router,
+    private registrationDataService: RegistrationDataService
+  ) {
     this.form = this.fb.group({
       exerceActivitePro: [null, Validators.required],
       domaineActivite: [''],
@@ -46,6 +51,9 @@ export class Step5SituationProfessionnelleComponent {
 
   nextStep() {
     if (this.form.valid) {
+      // Save form data to registration service
+      this.registrationDataService.updateRegistrationData(this.form.value);
+      console.log('Step 5 data saved:', this.form.value);
       this.router.navigate(['../step-6']);
     } else {
       this.form.markAllAsTouched();

@@ -3,6 +3,7 @@ package org.ms.apigateway.projetbiatbackend.service;
 import org.ms.apigateway.projetbiatbackend.entity.Client;
 import org.ms.apigateway.projetbiatbackend.entity.DemandeOuverture;
 import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
+import org.ms.apigateway.projetbiatbackend.entity.ClientEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +11,10 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.List;
+import java.util.Collections;
+import java.util.Set;
+import java.util.HashSet;
 
 @Service
 public class VerificationService {
@@ -156,12 +161,31 @@ public class VerificationService {
         client.setTelephoneMobile(getStringValue(data, "telephoneMobile"));
         client.setTelephoneDomicile(getStringValue(data, "telephoneDomicile"));
         client.setSignatureNom(getStringValue(data, "signatureNom"));
-        client.setSituationFamiliale(null); // Will be set later if needed
-        client.setTypeCompteSouhaite(null); // Will be set later if needed
-        client.setStatutLogement(null); // Will be set later if needed
-        client.setEligibiliteCartes(null); // Will be set later if needed
-        client.setMethodesAlimentationCompte(null); // Will be set later if needed
-        client.setServicesSouhaites(null); // Will be set later if needed
+        client.setSituationFamiliale(getEnumValue(data, "situationFamiliale", ClientEnum.SituationFamiliale.class));
+        client.setTypeCompteSouhaite(getEnumValue(data, "typeCompteSouhaite", ClientEnum.TypeCompte.class));
+        client.setStatutLogement(getEnumValue(data, "statutLogement", ClientEnum.StatutLogement.class));
+        client.setEligibiliteCartes(getEnumSetValue(data, "eligibiliteCartes", ClientEnum.TypeCarte.class));
+        client.setMethodesAlimentationCompte(getEnumSetValue(data, "methodesAlimentationCompte", ClientEnum.ModeAlimentationCompte.class));
+        client.setServicesSouhaites(getEnumSetValue(data, "servicesSouhaites", ClientEnum.ServiceSouhaite.class));
+        
+        // Handle nested adresse data if present
+        Object adresseData = data.get("adresse");
+        if (adresseData instanceof Map) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> adresseMap = (Map<String, Object>) adresseData;
+            // You can create an Adresse entity here if needed
+            // For now, we'll just log it
+            System.out.println("Address data received: " + adresseMap);
+        }
+        
+        // Handle nested versementInitial data if present
+        Object versementData = data.get("versementInitial");
+        if (versementData instanceof Map) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> versementMap = (Map<String, Object>) versementData;
+            System.out.println("Versement initial data received: " + versementMap);
+            // You can extract montant and modeVersement here if needed
+        }
         
         Client savedClient = clientService.save(client);
         
@@ -223,6 +247,50 @@ public class VerificationService {
             }
         }
         return null;
+    }
+
+    private List<String> getStringListValue(Map<String, Object> data, String key) {
+        Object value = data.get(key);
+        if (value == null) return Collections.emptyList();
+        if (value instanceof List) {
+            return (List<String>) value;
+        }
+        if (value instanceof String) {
+            return Collections.singletonList((String) value);
+        }
+        return Collections.emptyList();
+    }
+    
+    private <T extends Enum<T>> T getEnumValue(Map<String, Object> data, String key, Class<T> enumClass) {
+        Object value = data.get(key);
+        if (value == null) return null;
+        if (value instanceof String) {
+            try {
+                return Enum.valueOf(enumClass, (String) value);
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+    
+    private <T extends Enum<T>> Set<T> getEnumSetValue(Map<String, Object> data, String key, Class<T> enumClass) {
+        Object value = data.get(key);
+        if (value == null) return Collections.emptySet();
+        if (value instanceof List) {
+            Set<T> result = new HashSet<>();
+            for (Object item : (List<?>) value) {
+                if (item instanceof String) {
+                    try {
+                        result.add(Enum.valueOf(enumClass, (String) item));
+                    } catch (IllegalArgumentException e) {
+                        // Skip invalid enum values
+                    }
+                }
+            }
+            return result;
+        }
+        return Collections.emptySet();
     }
     
     private String generateRandomPassword() {
