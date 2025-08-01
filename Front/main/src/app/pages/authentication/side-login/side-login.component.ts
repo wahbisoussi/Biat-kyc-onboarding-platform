@@ -66,8 +66,13 @@ export class AppSideLoginComponent {
             }
           },
           error: (error) => {
-            console.error('Login error:', error);
-            alert('Erreur de connexion. Veuillez vérifier vos identifiants.');
+            // Check if it's a rejection response
+            if (error.error && error.error.rejected) {
+              alert('❌ ' + error.error.message + '\n\nVotre demande d\'ouverture de compte a été rejetée. Veuillez nous contacter pour plus d\'informations.');
+            } else {
+              console.error('Login error:', error);
+              alert('Erreur de connexion. Veuillez vérifier vos identifiants.');
+            }
           }
         });
     } else {

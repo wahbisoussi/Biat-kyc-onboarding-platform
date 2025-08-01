@@ -48,4 +48,9 @@ public class DemandeOuvertureServiceImpl implements IDemandeOuvertureService {
     public List<DemandeOuverture> findByStatutDemande(StatutDemande statut) {
         return repository.findByStatutDemande(statut);
     }
+
+    @Override
+    public List<DemandeOuverture> findByClient(org.ms.apigateway.projetbiatbackend.entity.Client client) {
+        return repository.findByClient(client);
+    }
 }

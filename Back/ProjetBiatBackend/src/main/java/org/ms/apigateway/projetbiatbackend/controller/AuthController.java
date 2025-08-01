@@ -77,6 +77,19 @@ public class AuthController {
         Optional<Client> client = clientService.findByEmail(email);
         
         if (client.isPresent()) {
+            // Check if client has a rejected demand
+            List<DemandeOuverture> clientDemandes = demandeOuvertureService.findByClient(client.get());
+            boolean hasRejectedDemand = clientDemandes.stream()
+                .anyMatch(demande -> demande.getStatutDemande() == StatutDemande.REJETEE);
+            
+            if (hasRejectedDemand) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("message", "Votre demande d'ouverture de compte a été rejetée. Veuillez nous contacter pour plus d'informations.");
+                response.put("rejected", true);
+                return ResponseEntity.badRequest().body(response);
+            }
+            
             String clientPassword = client.get().getMotDePasse();
             
             // Check if client has set a password

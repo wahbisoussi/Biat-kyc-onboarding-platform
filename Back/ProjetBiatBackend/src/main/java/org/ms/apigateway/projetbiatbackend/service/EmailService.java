@@ -39,4 +39,25 @@ public class EmailService {
                      "Cordialement,\nL'équipe BIAT";
         sendEmail(to, subject, text);
     }
+
+    public void sendApprovalEmail(String to, String nom, String prenom) {
+        String subject = "Demande d'ouverture de compte approuvée - BIAT";
+        String text = "Bonjour " + prenom + " " + nom + ",\n\n" +
+                     "Nous avons le plaisir de vous informer que votre demande d'ouverture de compte a été approuvée.\n\n" +
+                     "Votre compte est maintenant actif et vous pouvez commencer à l'utiliser.\n\n" +
+                     "Pour toute question, n'hésitez pas à nous contacter.\n\n" +
+                     "Cordialement,\nL'équipe BIAT";
+        sendEmail(to, subject, text);
+    }
+
+    public void sendRejectionEmail(String to, String nom, String prenom) {
+        String subject = "Demande d'ouverture de compte - BIAT";
+        String text = "Bonjour " + prenom + " " + nom + ",\n\n" +
+                     "Nous regrettons de vous informer que votre demande d'ouverture de compte n'a pas pu être acceptée.\n\n" +
+                     "Cette décision peut être due à plusieurs facteurs liés aux critères d'éligibilité de notre établissement.\n\n" +
+                     "Pour plus d'informations ou pour discuter de votre situation, nous vous invitons à nous contacter directement.\n\n" +
+                     "Nous vous remercions de l'intérêt que vous portez à BIAT.\n\n" +
+                     "Cordialement,\nL'équipe BIAT";
+        sendEmail(to, subject, text);
+    }
 } 

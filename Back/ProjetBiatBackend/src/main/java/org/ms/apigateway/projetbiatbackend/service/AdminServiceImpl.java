@@ -5,6 +5,7 @@ import org.ms.apigateway.projetbiatbackend.entity.DemandeOuverture;
 import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
 import org.ms.apigateway.projetbiatbackend.repository.AdminRepository;
 import org.ms.apigateway.projetbiatbackend.service.IDemandeOuvertureService;
+import org.ms.apigateway.projetbiatbackend.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,9 @@ public class AdminServiceImpl implements IAdminService {
 
     @Autowired
     private IDemandeOuvertureService demandeOuvertureService;
+
+    @Autowired
+    private EmailService emailService;
 
     @Override
     public List<Admin> findAll() {
@@ -90,6 +94,11 @@ public class AdminServiceImpl implements IAdminService {
         
         demande.setStatutDemande(StatutDemande.VALIDE);
         demandeOuvertureService.save(demande);
+        
+        // Send approval email to client
+        if (demande.getClient() != null && demande.getClient().getEmail() != null) {
+            emailService.sendApprovalEmail(demande.getClient().getEmail(), demande.getClient().getNom(), demande.getClient().getPrenom());
+        }
     }
 
     @Override
@@ -99,5 +108,10 @@ public class AdminServiceImpl implements IAdminService {
         
         demande.setStatutDemande(StatutDemande.REJETEE);
         demandeOuvertureService.save(demande);
+        
+        // Send rejection email to client
+        if (demande.getClient() != null && demande.getClient().getEmail() != null) {
+            emailService.sendRejectionEmail(demande.getClient().getEmail(), demande.getClient().getNom(), demande.getClient().getPrenom());
+        }
     }
 }
