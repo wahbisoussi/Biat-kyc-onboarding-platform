@@ -3,10 +3,11 @@ import { DocumentUploadComponent } from "./components/document-upload/document-u
 import { PersonalInfoComponent } from "./components/personal-info/personal-info.component";
 import { ProfessionalInfoComponent } from "./components/professional-info/professional-info.component";
 import { ContactDetailsComponent } from "./components/contact-details/contact-details.component";
+import { LoanRequestComponent } from "./components/loan-request/loan-request.component";
 
 @Component({
   selector: 'app-client',
-  imports: [DocumentUploadComponent, PersonalInfoComponent, ProfessionalInfoComponent, ContactDetailsComponent],
+  imports: [DocumentUploadComponent, PersonalInfoComponent, ProfessionalInfoComponent, ContactDetailsComponent, LoanRequestComponent],
   templateUrl: './client.component.html',
   styleUrl: './client.component.scss'
 })

@@ -10,4 +10,6 @@ public interface IDocumentService {
     Document save(Document document);
     Document update(Long id, Document document);
     void deleteById(Long id);
+    Document approveDocument(Long documentId);
+    Document rejectDocument(Long documentId);
 }

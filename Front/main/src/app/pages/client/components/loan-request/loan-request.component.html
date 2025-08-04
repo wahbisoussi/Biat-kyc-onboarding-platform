@@ -1,0 +1,91 @@
+<mat-card class="loan-request-card">
+  <mat-card-header>
+    <mat-card-title>Demande de Prêt</mat-card-title>
+    <mat-card-subtitle>Remplissez le formulaire ci-dessous pour soumettre votre demande de prêt</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="loanForm" (ngSubmit)="submitLoanRequest()">
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Montant demandé (€)</mat-label>
+          <input 
+            matInput 
+            type="number" 
+            formControlName="montantDemande"
+            placeholder="Ex: 50000"
+            min="1000"
+            max="1000000">
+          <mat-error *ngIf="loanForm.get('montantDemande')?.hasError('required')">
+            {{ getErrorMessage('montantDemande') }}
+          </mat-error>
+          <mat-error *ngIf="loanForm.get('montantDemande')?.hasError('min')">
+            {{ getErrorMessage('montantDemande') }}
+          </mat-error>
+          <mat-error *ngIf="loanForm.get('montantDemande')?.hasError('max')">
+            {{ getErrorMessage('montantDemande') }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Motif du prêt</mat-label>
+          <textarea 
+            matInput 
+            formControlName="motifPret"
+            placeholder="Décrivez en détail le motif de votre demande de prêt..."
+            rows="4">
+          </textarea>
+          <mat-error *ngIf="loanForm.get('motifPret')?.hasError('required')">
+            {{ getErrorMessage('motifPret') }}
+          </mat-error>
+          <mat-error *ngIf="loanForm.get('motifPret')?.hasError('minlength')">
+            {{ getErrorMessage('motifPret') }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          mat-raised-button 
+          color="primary"
+          [disabled]="!loanForm.valid || submitting">
+          <mat-icon>send</mat-icon>
+          {{ submitting ? 'Soumission en cours...' : 'Soumettre la demande' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="loan-info">
+      <h4>Informations importantes:</h4>
+      <ul>
+        <li>Montant minimum: 1,000€</li>
+        <li>Montant maximum: 1,000,000€</li>
+        <li>Votre demande sera examinée par notre équipe</li>
+        <li>Vous recevrez une notification par email de la décision</li>
+        <li>Le traitement peut prendre 3-5 jours ouvrables</li>
+      </ul>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<!-- Success Dialog -->
+<div *ngIf="showSuccessDialog" class="success-dialog-overlay">
+  <mat-card class="success-dialog">
+    <mat-card-header>
+      <mat-card-title>✅ Demande soumise avec succès!</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Votre demande de prêt a été soumise avec succès.</p>
+      <p>Notre équipe va examiner votre demande et vous contactera dans les plus brefs délais.</p>
+      <p><strong>Numéro de référence:</strong> {{ getCurrentTimestamp() }}</p>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-raised-button color="primary" (click)="closeSuccessDialog()">
+        Fermer
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div> 

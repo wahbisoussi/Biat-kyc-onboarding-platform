@@ -1,1 +1,84 @@
-<p>document-upload works!</p>
+<mat-card class="document-upload-card">
+  <mat-card-header>
+    <mat-card-title>Upload de Documents</mat-card-title>
+    <mat-card-subtitle>Veuillez télécharger vos documents justificatifs</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="uploadForm" (ngSubmit)="uploadDocument()">
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Type de document</mat-label>
+          <mat-select formControlName="typeDocument" required>
+            <mat-option *ngFor="let type of documentTypes" [value]="type.value">
+              {{ type.label }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="uploadForm.get('typeDocument')?.hasError('required')">
+            Le type de document est requis
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Sélectionner un fichier</mat-label>
+          <input matInput [value]="getFileName()" readonly>
+          <mat-icon matSuffix>attach_file</mat-icon>
+        </mat-form-field>
+        
+        <div class="file-input-container">
+          <input 
+            type="file" 
+            #fileInput 
+            (change)="onFileSelected($event)"
+            accept=".pdf,.jpg,.jpeg,.png"
+            style="display: none;">
+          
+          <button 
+            type="button" 
+            mat-stroked-button 
+            (click)="fileInput.click()"
+            class="file-select-btn">
+            <mat-icon>cloud_upload</mat-icon>
+            Choisir un fichier
+          </button>
+        </div>
+
+        <div *ngIf="selectedFile" class="file-info">
+          <p><strong>Fichier sélectionné:</strong> {{ getFileName() }}</p>
+          <p><strong>Taille:</strong> {{ getFileSize() }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="uploading" class="upload-progress">
+        <mat-progress-bar 
+          mode="determinate" 
+          [value]="uploadProgress">
+        </mat-progress-bar>
+        <p class="progress-text">Upload en cours... {{ uploadProgress }}%</p>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          mat-raised-button 
+          color="primary"
+          [disabled]="!uploadForm.valid || uploading">
+          <mat-icon>upload</mat-icon>
+          {{ uploading ? 'Upload en cours...' : 'Uploader le document' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="upload-instructions">
+      <h4>Instructions:</h4>
+      <ul>
+        <li>Formats acceptés: PDF, JPG, JPEG, PNG</li>
+        <li>Taille maximale: 5MB</li>
+        <li>Assurez-vous que vos documents sont lisibles</li>
+        <li>Vos documents seront transmis à notre équipe pour validation</li>
+      </ul>
+    </div>
+  </mat-card-content>
+</mat-card>

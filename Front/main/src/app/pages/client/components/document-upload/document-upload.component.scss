@@ -1,0 +1,67 @@
+.document-upload-card {
+  margin: 20px 0;
+  padding: 20px;
+}
+
+.form-row {
+  margin-bottom: 20px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.file-input-container {
+  margin-top: 10px;
+}
+
+.file-select-btn {
+  margin-right: 10px;
+}
+
+.file-info {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  
+  p {
+    margin: 5px 0;
+  }
+}
+
+.upload-progress {
+  margin: 20px 0;
+  
+  .progress-text {
+    text-align: center;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+}
+
+.form-actions {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.upload-instructions {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #e3f2fd;
+  border-radius: 8px;
+  border-left: 4px solid #2196f3;
+  
+  h4 {
+    margin-top: 0;
+    color: #1976d2;
+  }
+  
+  ul {
+    margin-bottom: 0;
+    
+    li {
+      margin-bottom: 8px;
+    }
+  }
+}

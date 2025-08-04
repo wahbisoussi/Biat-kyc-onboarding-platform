@@ -1,0 +1,66 @@
+.loan-request-card {
+  margin: 20px 0;
+  padding: 20px;
+}
+
+.form-row {
+  margin-bottom: 20px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.form-actions {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.loan-info {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #fff3e0;
+  border-radius: 8px;
+  border-left: 4px solid #ff9800;
+  
+  h4 {
+    margin-top: 0;
+    color: #e65100;
+  }
+  
+  ul {
+    margin-bottom: 0;
+    
+    li {
+      margin-bottom: 8px;
+    }
+  }
+}
+
+.success-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.success-dialog {
+  max-width: 500px;
+  width: 90%;
+  padding: 20px;
+  
+  mat-card-content {
+    margin: 20px 0;
+  }
+  
+  mat-card-actions {
+    text-align: center;
+    padding: 0;
+  }
+} 

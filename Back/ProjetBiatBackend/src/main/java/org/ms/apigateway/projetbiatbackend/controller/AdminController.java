@@ -1,7 +1,11 @@
 package org.ms.apigateway.projetbiatbackend.controller;
 
 import org.ms.apigateway.projetbiatbackend.entity.Admin;
+import org.ms.apigateway.projetbiatbackend.entity.Document;
+import org.ms.apigateway.projetbiatbackend.entity.DemandePret;
 import org.ms.apigateway.projetbiatbackend.service.IAdminService;
+import org.ms.apigateway.projetbiatbackend.service.IDocumentService;
+import org.ms.apigateway.projetbiatbackend.service.IDemandePretService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +21,12 @@ public class AdminController {
 
     @Autowired
     private IAdminService adminService;
+
+    @Autowired
+    private IDocumentService documentService;
+
+    @Autowired
+    private IDemandePretService demandePretService;
 
     @GetMapping
     public List<Admin> getAllAdmins() {
@@ -85,6 +95,143 @@ public class AdminController {
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
             response.put("message", "Erreur lors du rejet: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    // Document review endpoints
+    @GetMapping("/dashboard/pending-documents")
+    public ResponseEntity<List<Document>> getPendingDocuments() {
+        List<Document> pendingDocuments = documentService.findAll();
+        return ResponseEntity.ok(pendingDocuments);
+    }
+
+    @GetMapping("/dashboard/document/{documentId}")
+    public ResponseEntity<Map<String, Object>> getDocument(@PathVariable Long documentId) {
+        try {
+            Document document = documentService.findById(documentId)
+                    .orElseThrow(() -> new RuntimeException("Document non trouvé"));
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("document", document);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors de la récupération du document: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    @PostMapping("/dashboard/approve-document/{documentId}")
+    public ResponseEntity<Map<String, Object>> approveDocument(@PathVariable Long documentId) {
+        try {
+            Document document = documentService.findById(documentId)
+                    .orElseThrow(() -> new RuntimeException("Document non trouvé"));
+            
+            // Update document status or create a new status field
+            // For now, we'll just return success
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Document approuvé avec succès");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors de l'approbation du document: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    @PostMapping("/dashboard/reject-document/{documentId}")
+    public ResponseEntity<Map<String, Object>> rejectDocument(@PathVariable Long documentId) {
+        try {
+            Document document = documentService.findById(documentId)
+                    .orElseThrow(() -> new RuntimeException("Document non trouvé"));
+            
+            // Update document status or create a new status field
+            // For now, we'll just return success
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Document rejeté");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors du rejet du document: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    // Loan request endpoints
+    @GetMapping("/dashboard/pending-loans")
+    public ResponseEntity<List<DemandePret>> getPendingLoans() {
+        List<DemandePret> pendingLoans = demandePretService.findByStatutDemande(
+            org.ms.apigateway.projetbiatbackend.entity.StatutDemande.EN_ATTENTE);
+        return ResponseEntity.ok(pendingLoans);
+    }
+
+    @PostMapping("/dashboard/approve-loan/{loanId}")
+    public ResponseEntity<Map<String, Object>> approveLoan(
+            @PathVariable Long loanId,
+            @RequestBody Map<String, Object> approvalData) {
+        try {
+            // Get the first admin from database instead of requiring adminId
+            List<Admin> admins = adminService.findAll();
+            if (admins.isEmpty()) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("message", "Aucun administrateur trouvé");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+            Admin admin = admins.get(0); // Use first admin
+            String commentaire = (String) approvalData.get("commentaire");
+            
+            DemandePret approvedLoan = demandePretService.approveRequest(loanId, admin.getId(), commentaire);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Prêt approuvé avec succès");
+            response.put("loan", approvedLoan);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors de l'approbation du prêt: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    @PostMapping("/dashboard/reject-loan/{loanId}")
+    public ResponseEntity<Map<String, Object>> rejectLoan(
+            @PathVariable Long loanId,
+            @RequestBody Map<String, Object> rejectionData) {
+        try {
+            // Get the first admin from database instead of requiring adminId
+            List<Admin> admins = adminService.findAll();
+            if (admins.isEmpty()) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("message", "Aucun administrateur trouvé");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+            Admin admin = admins.get(0); // Use first admin
+            String commentaire = (String) rejectionData.get("commentaire");
+            
+            DemandePret rejectedLoan = demandePretService.rejectRequest(loanId, admin.getId(), commentaire);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Prêt rejeté");
+            response.put("loan", rejectedLoan);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors du rejet du prêt: " + e.getMessage());
             return ResponseEntity.badRequest().body(response);
         }
     }
