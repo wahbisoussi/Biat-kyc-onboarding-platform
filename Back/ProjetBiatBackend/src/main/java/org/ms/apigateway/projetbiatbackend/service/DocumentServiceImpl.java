@@ -42,4 +42,26 @@ public class DocumentServiceImpl implements IDocumentService {
     public void deleteById(Long id) {
         repository.deleteById(id);
     }
+
+    @Override
+    public Document approveDocument(Long documentId) {
+        Document document = repository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document non trouvé"));
+        
+        // Delete the document from database after approval
+        repository.deleteById(documentId);
+        
+        return document;
+    }
+
+    @Override
+    public Document rejectDocument(Long documentId) {
+        Document document = repository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document non trouvé"));
+        
+        // Delete the document from database after rejection
+        repository.deleteById(documentId);
+        
+        return document;
+    }
 }

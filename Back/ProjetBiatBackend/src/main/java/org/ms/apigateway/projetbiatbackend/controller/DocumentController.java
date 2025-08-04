@@ -2,7 +2,9 @@ package org.ms.apigateway.projetbiatbackend.controller;
 
 import org.ms.apigateway.projetbiatbackend.entity.Document;
 import org.ms.apigateway.projetbiatbackend.entity.TypeDocument;
+import org.ms.apigateway.projetbiatbackend.entity.Client;
 import org.ms.apigateway.projetbiatbackend.service.IDocumentService;
+import org.ms.apigateway.projetbiatbackend.service.IClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +27,9 @@ public class DocumentController {
 
     @Autowired
     private IDocumentService documentService;
+
+    @Autowired
+    private IClientService clientService;
 
     @GetMapping
     public List<Document> getAllDocuments() {
@@ -67,8 +72,9 @@ public class DocumentController {
             document.setCheminFichier(filePath.toString());
             document.setDateUpload(LocalDate.now());
             
-            // Set client (you'll need to inject ClientService)
-            // document.setClient(clientService.findById(clientId).orElse(null));
+            // Set client
+            Client client = clientService.findById(clientId).orElse(null);
+            document.setClient(client);
             
             Document savedDocument = documentService.save(document);
 
@@ -105,5 +111,39 @@ public class DocumentController {
     public ResponseEntity<Void> deleteDocument(@PathVariable Long id) {
         documentService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/approve/{id}")
+    public ResponseEntity<Map<String, Object>> approveDocument(@PathVariable Long id) {
+        try {
+            Document approvedDocument = documentService.approveDocument(id);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Document approuvé avec succès");
+            response.put("document", approvedDocument);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors de l'approbation: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    @PostMapping("/reject/{id}")
+    public ResponseEntity<Map<String, Object>> rejectDocument(@PathVariable Long id) {
+        try {
+            Document rejectedDocument = documentService.rejectDocument(id);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Document rejeté avec succès");
+            response.put("document", rejectedDocument);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Erreur lors du rejet: " + e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
     }
 }

@@ -127,14 +127,11 @@ public class AdminController {
     @PostMapping("/dashboard/approve-document/{documentId}")
     public ResponseEntity<Map<String, Object>> approveDocument(@PathVariable Long documentId) {
         try {
-            Document document = documentService.findById(documentId)
-                    .orElseThrow(() -> new RuntimeException("Document non trouvé"));
-            
-            // Update document status or create a new status field
-            // For now, we'll just return success
+            Document approvedDocument = documentService.approveDocument(documentId);
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
             response.put("message", "Document approuvé avec succès");
+            response.put("document", approvedDocument);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Map<String, Object> response = new HashMap<>();
@@ -147,14 +144,11 @@ public class AdminController {
     @PostMapping("/dashboard/reject-document/{documentId}")
     public ResponseEntity<Map<String, Object>> rejectDocument(@PathVariable Long documentId) {
         try {
-            Document document = documentService.findById(documentId)
-                    .orElseThrow(() -> new RuntimeException("Document non trouvé"));
-            
-            // Update document status or create a new status field
-            // For now, we'll just return success
+            Document rejectedDocument = documentService.rejectDocument(documentId);
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("message", "Document rejeté");
+            response.put("message", "Document rejeté avec succès");
+            response.put("document", rejectedDocument);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Map<String, Object> response = new HashMap<>();
