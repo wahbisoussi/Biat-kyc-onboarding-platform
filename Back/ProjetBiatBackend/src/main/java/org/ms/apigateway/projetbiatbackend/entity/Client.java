@@ -5,6 +5,7 @@ import lombok.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import org.ms.apigateway.projetbiatbackend.entity.ClientEnum.*;  // Import enums
 
@@ -95,9 +96,11 @@ public class Client {
     @JoinColumn(name = "adresse_id")
     private Adresse adresse;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
     private List<DemandeOuverture> demandes;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
     private List<Compte> comptes;
 

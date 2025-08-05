@@ -2,6 +2,7 @@ package org.ms.apigateway.projetbiatbackend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Getter
@@ -22,9 +23,11 @@ public class Document {
 
     private LocalDate dateUpload;
 
+    @JsonIgnore
     @ManyToOne
     private Client client;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "demande_ouverture_id")
     private DemandeOuverture demandeOuverture;

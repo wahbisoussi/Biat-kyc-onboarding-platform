@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.OneToOne;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Getter
@@ -22,6 +23,7 @@ public class Adresse {
     private String gouvernorat;
     private String adresseDetaillee; // rue, numero, etc.
 
+    @JsonIgnore
     @OneToOne(mappedBy = "adresse")
     private Client client;
 

@@ -13,6 +13,7 @@ public interface IDemandePretService {
     DemandePret update(Long id, DemandePret demandePret);
     void deleteById(Long id);
     List<DemandePret> findByStatutDemande(StatutDemande statutDemande);
+    List<DemandePret> findByStatutDemandeWithClient(StatutDemande statutDemande);
     List<DemandePret> findByClientId(Long clientId);
     DemandePret approveRequest(Long requestId, Long adminId, String commentaire);
     DemandePret rejectRequest(Long requestId, Long adminId, String commentaire);

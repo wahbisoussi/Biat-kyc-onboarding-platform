@@ -2,6 +2,7 @@ package org.ms.apigateway.projetbiatbackend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -25,6 +26,7 @@ public class Compte {
     @ManyToOne
     private ProduitBancaire produitBancaire;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "client_id")
     private Client client;

@@ -8,7 +8,7 @@
     <form [formGroup]="loanForm" (ngSubmit)="submitLoanRequest()">
       <div class="form-row">
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Montant demandé (€)</mat-label>
+          <mat-label>Montant demandé (DT)</mat-label>
           <input 
             matInput 
             type="number" 
@@ -61,8 +61,8 @@
     <div class="loan-info">
       <h4>Informations importantes:</h4>
       <ul>
-        <li>Montant minimum: 1,000€</li>
-        <li>Montant maximum: 1,000,000€</li>
+        <li>Montant minimum: 1,000 DT</li>
+        <li>Montant maximum: 1,000,000 DT</li>
         <li>Votre demande sera examinée par notre équipe</li>
         <li>Vous recevrez une notification par email de la décision</li>
         <li>Le traitement peut prendre 3-5 jours ouvrables</li>

@@ -57,6 +57,11 @@ public class DemandePretServiceImpl implements IDemandePretService {
     }
 
     @Override
+    public List<DemandePret> findByStatutDemandeWithClient(StatutDemande statutDemande) {
+        return repository.findByStatutDemandeWithClient(statutDemande);
+    }
+
+    @Override
     public List<DemandePret> findByClientId(Long clientId) {
         return repository.findByClientId(clientId);
     }

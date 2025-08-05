@@ -161,7 +161,7 @@ public class AdminController {
     // Loan request endpoints
     @GetMapping("/dashboard/pending-loans")
     public ResponseEntity<List<DemandePret>> getPendingLoans() {
-        List<DemandePret> pendingLoans = demandePretService.findByStatutDemande(
+        List<DemandePret> pendingLoans = demandePretService.findByStatutDemandeWithClient(
             org.ms.apigateway.projetbiatbackend.entity.StatutDemande.EN_ATTENTE);
         return ResponseEntity.ok(pendingLoans);
     }

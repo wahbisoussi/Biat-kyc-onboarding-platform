@@ -3,6 +3,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Getter
@@ -45,17 +47,21 @@ public class DemandeOuverture {
     private Boolean signatureElectroniqueDemande;
 
     //links
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "client_id")
     private Client client;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "admin_id")
     private Admin admin;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "demandeOuverture", cascade = CascadeType.ALL)
     private List<Document> documents;
 
+    @JsonIgnore
     @ManyToMany
     @JoinTable(
             name = "demande_produit",
