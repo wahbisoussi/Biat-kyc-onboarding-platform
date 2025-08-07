@@ -1,5 +1,6 @@
 package org.ms.apigateway.projetbiatbackend.service;
 
+import org.ms.apigateway.projetbiatbackend.entity.Client;
 import org.ms.apigateway.projetbiatbackend.entity.DemandePret;
 import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
 import org.ms.apigateway.projetbiatbackend.entity.Admin;
@@ -56,10 +57,6 @@ public class DemandePretServiceImpl implements IDemandePretService {
         return repository.findByStatutDemande(statutDemande);
     }
 
-    @Override
-    public List<DemandePret> findByStatutDemandeWithClient(StatutDemande statutDemande) {
-        return repository.findByStatutDemandeWithClient(statutDemande);
-    }
 
     @Override
     public List<DemandePret> findByClientId(Long clientId) {
@@ -104,5 +101,16 @@ public class DemandePretServiceImpl implements IDemandePretService {
         demande.setCommentaireAdmin(commentaire);
 
         return demande;
+    }
+
+    @Override
+    public List<DemandePret> findByStatutDemandeWithClient(StatutDemande statut) {
+        List<DemandePret> loans = repository.findPendingWithClients(statut);
+        loans.forEach(loan -> {
+            if(loan.getClient() == null) {
+                loan.setClient(new Client()); // Empty client as fallback
+            }
+        });
+        return loans;
     }
 } 

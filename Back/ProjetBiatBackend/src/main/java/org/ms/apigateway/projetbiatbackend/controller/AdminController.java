@@ -3,6 +3,7 @@ package org.ms.apigateway.projetbiatbackend.controller;
 import org.ms.apigateway.projetbiatbackend.entity.Admin;
 import org.ms.apigateway.projetbiatbackend.entity.Document;
 import org.ms.apigateway.projetbiatbackend.entity.DemandePret;
+import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
 import org.ms.apigateway.projetbiatbackend.service.IAdminService;
 import org.ms.apigateway.projetbiatbackend.service.IDocumentService;
 import org.ms.apigateway.projetbiatbackend.service.IDemandePretService;
@@ -158,11 +159,13 @@ public class AdminController {
         }
     }
 
-    // Loan request endpoints
     @GetMapping("/dashboard/pending-loans")
     public ResponseEntity<List<DemandePret>> getPendingLoans() {
         List<DemandePret> pendingLoans = demandePretService.findByStatutDemandeWithClient(
-            org.ms.apigateway.projetbiatbackend.entity.StatutDemande.EN_ATTENTE);
+                StatutDemande.EN_ATTENTE);
+
+        // Add debug logging
+        System.out.println("Pending loans fetched: " + pendingLoans.size());
         return ResponseEntity.ok(pendingLoans);
     }
 
