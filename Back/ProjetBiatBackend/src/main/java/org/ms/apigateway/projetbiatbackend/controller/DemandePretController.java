@@ -1,7 +1,9 @@
 package org.ms.apigateway.projetbiatbackend.controller;
 
+import org.ms.apigateway.projetbiatbackend.entity.Client;
 import org.ms.apigateway.projetbiatbackend.entity.DemandePret;
 import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
+import org.ms.apigateway.projetbiatbackend.service.ClientServiceImpl;
 import org.ms.apigateway.projetbiatbackend.service.IDemandePretService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,8 @@ public class DemandePretController {
 
     @Autowired
     private IDemandePretService demandePretService;
+    @Autowired
+    private ClientServiceImpl clientServiceImpl;
 
     @GetMapping
     public List<DemandePret> getAllDemandes() {
@@ -46,26 +50,28 @@ public class DemandePretController {
     public ResponseEntity<Map<String, Object>> createDemande(@RequestBody Map<String, Object> demandeData) {
         try {
             DemandePret demande = new DemandePret();
-            
+
             // Set basic fields
             demande.setMontantDemande(new java.math.BigDecimal(demandeData.get("montantDemande").toString()));
             demande.setMotifPret((String) demandeData.get("motifPret"));
             demande.setDateDemande(LocalDate.now());
             demande.setStatutDemande(StatutDemande.EN_ATTENTE);
-            
-            // Set client (you'll need to get the client from the request or session)
-            // For now, we'll assume clientId is passed in the request
+
+            // Set client - Enhanced with proper validation
             Long clientId = Long.valueOf(demandeData.get("clientId").toString());
-            // You'll need to inject ClientService to get the client
-            // demande.setClient(clientService.findById(clientId).orElse(null));
-            
+            Client client = clientServiceImpl.findById(clientId)
+                    .orElseThrow(() -> new RuntimeException("Client non trouvé avec l'ID: " + clientId));
+            demande.setClient(client);  // This is the critical line that was missing
+
             DemandePret savedDemande = demandePretService.save(demande);
-            
+
+            // Add client name to response for frontend confirmation
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
             response.put("message", "Demande de prêt créée avec succès");
             response.put("demande", savedDemande);
-            
+            response.put("clientName", client.getPrenom() + " " + client.getNom());
+
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Map<String, Object> response = new HashMap<>();
