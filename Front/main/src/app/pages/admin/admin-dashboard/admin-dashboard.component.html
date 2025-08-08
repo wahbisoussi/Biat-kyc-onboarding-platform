@@ -190,7 +190,7 @@
                 </ng-container>
 
                 <ng-container matColumnDef="montantDemande">
-                  <th mat-header-cell *matHeaderCellDef>Montant (€)</th>
+                  <th mat-header-cell *matHeaderCellDef>Montant (DT)</th>
                   <td mat-cell *matCellDef="let loan">{{ loan.montantDemande | number:'1.0-0' }}</td>
                 </ng-container>
 
@@ -247,33 +247,50 @@
     
     <div class="document-viewer-content">
       <div class="document-info">
-        <p><strong>Client:</strong> {{ getClientName(selectedDocument.client) }}</p>
         <p><strong>Type:</strong> {{ selectedDocument.typeDocument }}</p>
         <p><strong>Date d'upload:</strong> {{ selectedDocument.dateUpload | date:'dd/MM/yyyy HH:mm' }}</p>
-        <p><strong>Chemin:</strong> {{ selectedDocument.cheminFichier }}</p>
       </div>
       
       <div class="document-preview">
         <h3>Aperçu du document</h3>
-        <div *ngIf="selectedDocument.cheminFichier" class="image-preview">
-          <img [src]="getDocumentImageUrl(selectedDocument.cheminFichier)" alt="Aperçu du document" style="max-width: 100%; max-height: 300px; border: 1px solid #ccc;" />
+        <div *ngIf="selectedDocument.cheminFichier" class="image-preview-container">
+          <!-- Image with error handling -->
+          <img [src]="getDocumentImageUrl(selectedDocument.cheminFichier)" 
+               alt="Aperçu du document"
+               (error)="handleImageError($event)"
+               [class.hidden]="imageLoadError">
+          
+          <!-- Error state -->
+          <div *ngIf="imageLoadError" class="preview-error">
+            <mat-icon>error_outline</mat-icon>
+            <p>Impossible de charger le document</p>
+            <p class="file-path">{{ getFileName(selectedDocument.cheminFichier) }}</p>
+          </div>
         </div>
+        
         <div *ngIf="!selectedDocument.cheminFichier" class="preview-placeholder">
           <mat-icon>description</mat-icon>
-          <p>Document uploadé: N/A</p>
+          <p>Aucun document disponible</p>
         </div>
-        <div class="ocr-id-section">
-          <h4>Numéro extrait (CIN/Passport):</h4>
-          <ng-container *ngIf="ocrLoading">
-            <mat-spinner diameter="24"></mat-spinner> Extraction en cours...
-          </ng-container>
-          <ng-container *ngIf="!ocrLoading && ocrIdNumber">
-            <span class="ocr-id">{{ ocrIdNumber }}</span>
-          </ng-container>
-          <ng-container *ngIf="!ocrLoading && ocrError">
-            <span class="ocr-error">{{ ocrError }}</span>
-          </ng-container>
-        </div>
+        
+        <!-- OCR Section -->
+
+         <!--
+<div class="ocr-section">
+  <h4>Numéro extrait (CIN/Passport):</h4>
+  <div class="ocr-status">
+    <mat-spinner *ngIf="ocrLoading" diameter="24"></mat-spinner>
+    <span *ngIf="ocrLoading">Analyse en cours...</span>
+    <span *ngIf="!ocrLoading && ocrIdNumber" class="ocr-success">
+      {{ ocrIdNumber }}
+    </span>
+    <span *ngIf="!ocrLoading && ocrError" class="ocr-error">
+      {{ ocrError }}
+    </span>
+  </div>
+</div>
+-->
+        
       </div>
     </div>
     
@@ -289,4 +306,6 @@
       </button>
     </div>
   </div>
+  
+
 </div> 

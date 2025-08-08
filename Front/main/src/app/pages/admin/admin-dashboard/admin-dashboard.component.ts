@@ -31,11 +31,22 @@ import { DemandePret } from '../../../models/demande-pret.model';
 })
 export class AdminDashboardComponent implements OnInit {
   // ...existing fields...
-  getDocumentImageUrl(cheminFichier: string): string {
-    // Ensure forward slashes for browser URLs
-    const normalizedPath = cheminFichier.replace(/\\/g, '/');
-    return `http://localhost:8081/${normalizedPath}`;
-  }
+
+  imageLoadError = false;
+
+getDocumentImageUrl(cheminFichier: string): string {
+  if (!cheminFichier) return '';
+  const filename = cheminFichier.split('\\').pop();
+  return `${environment.apiUrl}/documents/${filename}`;
+}
+
+getFileName(path: string): string {
+  return path ? path.split(/[\\/]/).pop() || 'Document' : 'N/A';
+}
+
+handleImageError(event: Event) {
+  this.imageLoadError = true;
+}
 
   ocrIdNumber: string | null = null;
   ocrLoading: boolean = false;
@@ -162,30 +173,31 @@ export class AdminDashboardComponent implements OnInit {
       });
   }
 
-  // Document viewer methods
-  viewDocument(document: Document) {
-    this.selectedDocument = document;
-    this.showDocumentViewer = true;
-    this.ocrIdNumber = null;
-    this.ocrLoading = true;
-    this.ocrError = '';
-    // Call backend OCR endpoint
-    this.http.post<any>(`${environment.apiUrl}/api/documents-ocr/extract-id/${document.id}`, {})
-      .subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.ocrIdNumber = response.idNumber;
-          } else {
-            this.ocrError = response.message || 'Erreur OCR';
-          }
-          this.ocrLoading = false;
-        },
-        error: (error) => {
-          this.ocrError = 'Erreur lors de l\'extraction OCR';
-          this.ocrLoading = false;
+  // Document viewer methods  
+viewDocument(document: Document) {
+  this.selectedDocument = document;
+  this.showDocumentViewer = true;
+  this.ocrIdNumber = null;
+  this.ocrError = '';
+  this.ocrLoading = true;
+
+  this.http.post<any>(`${environment.apiUrl}/api/documents-ocr/extract-id/${document.id}`, {})
+    .subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.ocrIdNumber = response.idNumber || 'No ID detected';
+        } else {
+          this.ocrError = response.message || 'OCR processing failed';
         }
-      });
-  }
+        this.ocrLoading = false;
+      },
+      error: (error) => {
+        this.ocrError = 'OCR service unavailable';
+        this.ocrLoading = false;
+        console.error('OCR Error:', error);
+      }
+    });
+}
 
   closeDocumentViewer() {
     this.showDocumentViewer = false;
