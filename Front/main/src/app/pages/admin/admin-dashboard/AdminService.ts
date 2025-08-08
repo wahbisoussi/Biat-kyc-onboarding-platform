@@ -9,10 +9,11 @@ import { Observable } from 'rxjs';
 export class AdminService {
   constructor(private http: HttpClient) {}
 
-  checkBlacklist(idNumber: string): Observable<{ isBlacklisted: boolean, message?: string }> {
-    return this.http.post<{ isBlacklisted: boolean, message?: string }>(
-      `${environment.apiUrl}/admin/check-blacklist`,
-      { idNumber }
-    );
-  }
+checkBlacklist(idNumber: string): Observable<{ isBlacklisted: boolean, message?: string }> {
+  return this.http.post<{ isBlacklisted: boolean, message?: string }>(
+    `${environment.apiUrl}/api/admins/check-blacklist`, // Updated endpoint
+    { idNumber }
+  );
+}
+
 }
