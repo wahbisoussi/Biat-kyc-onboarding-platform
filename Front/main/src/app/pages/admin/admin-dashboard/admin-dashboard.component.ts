@@ -12,6 +12,11 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Document } from '../../../models/document.model';
 import { DemandePret } from '../../../models/demande-pret.model';
+import { MaterialModule } from "src/app/material.module";
+import { AdminService } from './AdminService';
+import { FormsModule } from '@angular/forms'; // Add this import
+
+
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -24,8 +29,10 @@ import { DemandePret } from '../../../models/demande-pret.model';
     MatCardModule,
     MatIconModule,
     MatDialogModule,
-    MatProgressSpinnerModule
-  ],
+    MatProgressSpinnerModule,
+    MaterialModule,
+    FormsModule
+],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.scss']
 })
@@ -68,7 +75,8 @@ handleImageError(event: Event) {
   constructor(
     private http: HttpClient,
     private snackBar: MatSnackBar,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private adminService: AdminService
   ) {}
 
   ngOnInit() {
@@ -297,4 +305,75 @@ viewDocument(document: Document) {
         }
       });
   }
+
+// Blacklist Verification Section
+idNumberToCheck: string = '';
+verificationResult: { isBlacklisted: boolean, message?: string } | null = null;
+recentChecks: { idNumber: string, isBlacklisted: boolean, date: Date }[] = [];
+displayedColumnsRecentChecks: string[] = ['idNumber', 'status', 'date'];
+isCheckingBlacklist: boolean = false; // Loading state
+
+/**
+ * Checks if an ID number exists in the blacklist
+ */
+checkBlacklist(): void {
+  // Validate input
+  if (!this.idNumberToCheck || this.idNumberToCheck.trim() === '') {
+    this.snackBar.open('Veuillez entrer un numéro valide', 'Fermer', { duration: 3000 });
+    return;
+  }
+
+  this.isCheckingBlacklist = true;
+  this.verificationResult = null;
+
+  this.adminService.checkBlacklist(this.idNumberToCheck.trim()).subscribe({
+    next: (result: { isBlacklisted: boolean, message?: string }) => {
+      this.isCheckingBlacklist = false;
+      this.verificationResult = result;
+      
+      // Add to verification history
+      this.addToVerificationHistory(this.idNumberToCheck.trim(), result.isBlacklisted);
+      
+      // Show appropriate notification
+      const message = result.isBlacklisted 
+        ? '⚠️ Ce client est dans la liste noire!' 
+        : '✅ Numéro non trouvé dans la liste noire';
+      this.snackBar.open(message, 'Fermer', { duration: 3000 });
+    },
+    error: (err: any) => {
+      this.isCheckingBlacklist = false;
+      console.error('Blacklist verification failed:', err);
+      this.verificationResult = {
+        isBlacklisted: false,
+        message: 'Erreur lors de la vérification'
+      };
+      this.snackBar.open('Erreur lors de la vérification', 'Fermer', { duration: 3000 });
+    }
+  });
+}
+
+/**
+ * Adds a verification result to history (max 10 entries)
+ */
+private addToVerificationHistory(idNumber: string, isBlacklisted: boolean): void {
+  this.recentChecks.unshift({
+    idNumber,
+    isBlacklisted,
+    date: new Date()
+  });
+  
+  // Maintain only the last 10 verifications
+  if (this.recentChecks.length > 10) {
+    this.recentChecks.pop();
+  }
+}
+
+/**
+ * Clears the verification form
+ */
+clearVerification(): void {
+  this.idNumberToCheck = '';
+  this.verificationResult = null;
+}
+
 } 

@@ -3,6 +3,7 @@ package org.ms.apigateway.projetbiatbackend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -121,4 +122,14 @@ public class Client {
     public void setEmail(String email) { this.email = email; }
     public void setMotDePasse(String motDePasse) { this.motDePasse = motDePasse; }
     public void setTelephoneMobile(String telephoneMobile) { this.telephoneMobile = telephoneMobile; }
+
+    // Add these to your existing Client.java entity
+    @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean isBanned = false;
+
+    @Column
+    private String banReason;
+
+    @Column
+    private LocalDateTime banDate;
 }

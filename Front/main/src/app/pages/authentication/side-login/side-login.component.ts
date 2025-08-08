@@ -27,6 +27,14 @@ export class AppSideLoginComponent {
     return this.form.controls;
   }
 
+  private handleBannedUser(error: any): boolean {
+    if (error.error?.banned) {
+      alert(`⛔ COMPTE SUSPENDU\n\n${error.error.message}\n\nContactez le support pour plus d'informations.`);
+      return true;
+    }
+    return false;
+  }
+
   submit() {
     if (this.form.valid) {
       const credentials = {
@@ -66,7 +74,12 @@ export class AppSideLoginComponent {
             }
           },
           error: (error) => {
-            // Check if it's a rejection response
+            // New banned user check (added before existing error handling)
+            if (this.handleBannedUser(error)) {
+              return;
+            }
+            
+            // Keep all existing error handling below (unchanged)
             if (error.error && error.error.rejected) {
               alert('❌ ' + error.error.message + '\n\nVotre demande d\'ouverture de compte a été rejetée. Veuillez nous contacter pour plus d\'informations.');
             } else {

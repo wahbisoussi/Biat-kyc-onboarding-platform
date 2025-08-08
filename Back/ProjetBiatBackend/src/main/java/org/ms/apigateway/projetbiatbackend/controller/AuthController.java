@@ -6,15 +6,17 @@ import org.ms.apigateway.projetbiatbackend.entity.DemandeOuverture;
 import org.ms.apigateway.projetbiatbackend.entity.StatutDemande;
 import org.ms.apigateway.projetbiatbackend.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.ms.apigateway.projetbiatbackend.service.BanService;
+
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.FileInputStream;
 
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -36,6 +38,17 @@ public class AuthController {
 
     @Autowired
     private VerificationService verificationService;
+
+    //black list here
+    @Value("${blacklist.file.path}")
+    private String blacklistFilePath;
+
+    @Value("${blacklist.sheet.index}")
+    private int sheetIndex;
+
+    @Value("${blacklist.id.column}")
+    private int idColumn;
+
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> registerClient(@RequestBody Map<String, Object> registrationData) {
@@ -75,13 +88,24 @@ public class AuthController {
         String password = credentials.get("password");
 
         Optional<Client> client = clientService.findByEmail(email);
-        
+
         if (client.isPresent()) {
-            // Check if client has a rejected demand
+            // ===== NEW BLACKLIST CHECK ===== (Add this FIRST)
+            if (client.get().isBanned()) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("message", "Votre compte est suspendu. Raison: " + client.get().getBanReason());
+                response.put("banned", true);
+                return ResponseEntity.status(403).body(response); // 403 Forbidden
+            }
+            // ===== END NEW CODE =====
+
+            // Keep all your existing checks exactly as they were:
+            // 1. Rejected demand check
             List<DemandeOuverture> clientDemandes = demandeOuvertureService.findByClient(client.get());
             boolean hasRejectedDemand = clientDemandes.stream()
-                .anyMatch(demande -> demande.getStatutDemande() == StatutDemande.REJETEE);
-            
+                    .anyMatch(demande -> demande.getStatutDemande() == StatutDemande.REJETEE);
+
             if (hasRejectedDemand) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("success", false);
@@ -89,10 +113,9 @@ public class AuthController {
                 response.put("rejected", true);
                 return ResponseEntity.badRequest().body(response);
             }
-            
+
+            // 2. Password not set check
             String clientPassword = client.get().getMotDePasse();
-            
-            // Check if client has set a password
             if (clientPassword == null || clientPassword.isEmpty()) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("success", false);
@@ -100,8 +123,8 @@ public class AuthController {
                 response.put("needsVerification", true);
                 return ResponseEntity.badRequest().body(response);
             }
-            
-            // Check password
+
+            // 3. Password match check
             if (clientPassword.equals(password)) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("success", true);
@@ -342,6 +365,26 @@ public class AuthController {
             response.put("success", false);
             response.put("message", "Erreur lors de la récupération des clients: " + e.getMessage());
             return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    // Replace checkExcelBlacklist with this complete version
+    private boolean checkExcelBlacklist(String idNumber) {
+        try (FileInputStream file = new FileInputStream(blacklistFilePath);
+             Workbook workbook = new XSSFWorkbook(file)) {
+
+            Sheet sheet = workbook.getSheetAt(sheetIndex); // Use the injected index
+
+            for (Row row : sheet) {
+                Cell cell = row.getCell(idColumn); // Use the injected column index
+                if (cell != null && idNumber.equals(cell.getStringCellValue().trim())) {
+                    return true;
+                }
+            }
+            return false;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to read blacklist file at " + blacklistFilePath, e);
         }
     }
 } 

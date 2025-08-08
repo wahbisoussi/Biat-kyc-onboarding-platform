@@ -8,8 +8,13 @@ import org.ms.apigateway.projetbiatbackend.service.IAdminService;
 import org.ms.apigateway.projetbiatbackend.service.IDocumentService;
 import org.ms.apigateway.projetbiatbackend.service.IDemandePretService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.FileInputStream;
 
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +33,9 @@ public class AdminController {
 
     @Autowired
     private IDemandePretService demandePretService;
+
+    @Value("${blacklist.file.path}")
+    private String blacklistFilePath;
 
     @GetMapping
     public List<Admin> getAllAdmins() {
@@ -230,6 +238,46 @@ public class AdminController {
             response.put("success", false);
             response.put("message", "Erreur lors du rejet du prêt: " + e.getMessage());
             return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    //blacklist section
+
+    @PostMapping("/check-blacklist")
+    public ResponseEntity<Map<String, Object>> checkBlacklist(
+            @RequestBody Map<String, String> request
+    ) {
+        String idNumber = request.get("idNumber");
+        boolean isBlacklisted = false;
+        String reason = "";
+
+        try (FileInputStream file = new FileInputStream(blacklistFilePath);
+             Workbook workbook = new XSSFWorkbook(file)) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+
+            for (Row row : sheet) {
+                Cell idCell = row.getCell(0); // ID column
+                if (idCell != null && idNumber.equals(idCell.getStringCellValue().trim())) {
+                    isBlacklisted = true;
+                    Cell reasonCell = row.getCell(1); // Reason column
+                    reason = reasonCell != null ? reasonCell.getStringCellValue() : "Non spécifié";
+                    break;
+                }
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("isBlacklisted", isBlacklisted);
+            response.put("message", isBlacklisted
+                    ? "Raison: " + reason
+                    : "Numéro valide");
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Erreur de lecture du fichier blacklist");
+            return ResponseEntity.internalServerError().body(errorResponse);
         }
     }
 }
