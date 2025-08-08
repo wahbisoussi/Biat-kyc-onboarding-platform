@@ -8,4 +8,5 @@ export interface Document {
   dateUpload?: string;
   client?: Client;
   demandeOuverture?: DemandeOuverture;
-} 
+  numeroIdentite?: string; // CIN or passport number extracted by OCR
+}

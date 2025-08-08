@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Document } from '../../../models/document.model';
 import { DemandePret } from '../../../models/demande-pret.model';
@@ -22,12 +23,24 @@ import { DemandePret } from '../../../models/demande-pret.model';
     MatButtonModule,
     MatCardModule,
     MatIconModule,
-    MatDialogModule
+    MatDialogModule,
+    MatProgressSpinnerModule
   ],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.scss']
 })
 export class AdminDashboardComponent implements OnInit {
+  // ...existing fields...
+  getDocumentImageUrl(cheminFichier: string): string {
+    // Ensure forward slashes for browser URLs
+    const normalizedPath = cheminFichier.replace(/\\/g, '/');
+    return `http://localhost:8081/${normalizedPath}`;
+  }
+
+  ocrIdNumber: string | null = null;
+  ocrLoading: boolean = false;
+  ocrError: string = '';
+
   pendingRequests: any[] = [];
   pendingDocuments: Document[] = [];
   pendingLoans: DemandePret[] = [];
@@ -153,6 +166,25 @@ export class AdminDashboardComponent implements OnInit {
   viewDocument(document: Document) {
     this.selectedDocument = document;
     this.showDocumentViewer = true;
+    this.ocrIdNumber = null;
+    this.ocrLoading = true;
+    this.ocrError = '';
+    // Call backend OCR endpoint
+    this.http.post<any>(`${environment.apiUrl}/api/documents-ocr/extract-id/${document.id}`, {})
+      .subscribe({
+        next: (response) => {
+          if (response.success) {
+            this.ocrIdNumber = response.idNumber;
+          } else {
+            this.ocrError = response.message || 'Erreur OCR';
+          }
+          this.ocrLoading = false;
+        },
+        error: (error) => {
+          this.ocrError = 'Erreur lors de l\'extraction OCR';
+          this.ocrLoading = false;
+        }
+      });
   }
 
   closeDocumentViewer() {
@@ -161,8 +193,11 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   getClientName(client: any): string {
-    if (!client) return 'N/A';
-    return `${client.prenom || ''} ${client.nom || ''}`.trim() || 'N/A';
+    if (!client || (typeof client !== 'object')) return 'N/A';
+    const prenom = client.prenom ? String(client.prenom).trim() : '';
+    const nom = client.nom ? String(client.nom).trim() : '';
+    const fullName = [prenom, nom].filter(Boolean).join(' ');
+    return fullName || 'N/A';
   }
 
   // Document approval/rejection methods

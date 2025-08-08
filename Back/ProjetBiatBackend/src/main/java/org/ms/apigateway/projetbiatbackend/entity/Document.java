@@ -32,7 +32,26 @@ public class Document {
     @JoinColumn(name = "demande_ouverture_id")
     private DemandeOuverture demandeOuverture;
 
+    private String numeroIdentite; // CIN or passport number extracted by OCR
+
     public void setId(Long id) {
         this.id = id;
+    }
+
+    // Expose client name fields in JSON
+    public String getClientNom() {
+        return client != null ? client.getNom() : null;
+    }
+
+    public String getClientPrenom() {
+        return client != null ? client.getPrenom() : null;
+    }
+
+    public String getNumeroIdentite() {
+        return numeroIdentite;
+    }
+
+    public void setNumeroIdentite(String numeroIdentite) {
+        this.numeroIdentite = numeroIdentite;
     }
 }
