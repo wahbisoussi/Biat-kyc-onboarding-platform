@@ -16,4 +16,39 @@ checkBlacklist(idNumber: string): Observable<{ isBlacklisted: boolean, message?:
   );
 }
 
+  // Get all clients
+  getAllClients(): Observable<Client[]> {
+    return this.http.get<Client[]>(`${environment.apiUrl}/api/clients`);
+  }
+
+  /* Here Is The Part For Ban Unban the Client  */
+  // Ban a client
+  banClient(clientId: number, reason?: string): Observable<any> {
+    const body = reason ? { reason } : {};
+    return this.http.post(
+      `${environment.apiUrl}/api/clients/${clientId}/ban`,
+      body
+    );
+  }
+
+  // Unban a client
+  unbanClient(clientId: number): Observable<any> {
+    return this.http.post(
+      `${environment.apiUrl}/api/clients/${clientId}/unban`,
+      {}
+    );
+  }
+}
+
+// Client interface to match your Spring Boot entity
+export interface Client {
+  id: number;
+  nom: string;
+  prenom: string;
+  email: string;
+  isBanned: boolean;
+  banReason?: string;
+  banDate?: string;
+  // Add other properties as needed from your Client entity
+
 }

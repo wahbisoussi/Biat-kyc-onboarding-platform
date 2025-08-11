@@ -300,6 +300,76 @@
       </table>
     </div>
   </div>
+
+<!--Here We Will Get Client id, Nom Prenom , and Email and Ban button for action List and Ban The User Based On His-->
+<div class="p-4">
+  <h2 class="text-xl font-bold mb-4">Client Management</h2>
+  
+  <div *ngIf="isLoading" class="flex justify-center py-8">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <div *ngIf="!isLoading" class="overflow-x-auto">
+    <table mat-table [dataSource]="clients" class="w-full">
+      <!-- ID Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let client">{{ client.id }}</td>
+      </ng-container>
+
+      <!-- Nom Column -->
+      <ng-container matColumnDef="nom">
+        <th mat-header-cell *matHeaderCellDef>Nom</th>
+        <td mat-cell *matCellDef="let client">{{ client.nom }}</td>
+      </ng-container>
+
+      <!-- Prénom Column -->
+      <ng-container matColumnDef="prenom">
+        <th mat-header-cell *matHeaderCellDef>Prénom</th>
+        <td mat-cell *matCellDef="let client">{{ client.prenom }}</td>
+      </ng-container>
+
+      <!-- Email Column -->
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let client">{{ client.email }}</td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let client">
+          <span [class.text-red-500]="client.isBanned" [class.text-green-500]="!client.isBanned">
+            {{ getBanStatus(client) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let client">
+          <button mat-raised-button 
+                  color="warn" 
+                  *ngIf="!client.isBanned"
+                  (click)="openBanDialog(client)"
+                  class="mr-2">
+            Ban
+          </button>
+          <button mat-raised-button 
+                  color="primary" 
+                  *ngIf="client.isBanned"
+                  (click)="unbanClient(client.id)">
+            Unban
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </div>
+</div>
 </mat-tab>
 
     </mat-tab-group>

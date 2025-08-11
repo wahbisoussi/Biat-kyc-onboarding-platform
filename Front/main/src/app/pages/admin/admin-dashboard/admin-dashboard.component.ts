@@ -13,9 +13,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Document } from '../../../models/document.model';
 import { DemandePret } from '../../../models/demande-pret.model';
 import { MaterialModule } from "src/app/material.module";
-import { AdminService } from './AdminService';
+import { AdminService, Client } from './AdminService';
 import { FormsModule } from '@angular/forms'; // Add this import
-
+import { BanReasonDialogComponent } from './ban-reason-dialog.component';
 
 
 @Component({
@@ -77,6 +77,7 @@ handleImageError(event: Event) {
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     private adminService: AdminService
+    
   ) {}
 
   ngOnInit() {
@@ -84,6 +85,8 @@ handleImageError(event: Event) {
     this.loadPendingDocuments();
     this.loadPendingLoans();
     this.ensureAdminId();
+    //FOR CLIENT BAN
+    this.loadClients();
   }
 
   private ensureAdminId() {
@@ -375,5 +378,73 @@ clearVerification(): void {
   this.idNumberToCheck = '';
   this.verificationResult = null;
 }
+
+
+// Client Ban Section : 
+
+  clients: Client[] = [];
+  displayedColumns: string[] = ['id', 'nom', 'prenom', 'email', 'status', 'actions'];
+  isLoading = false;
+
+
+  loadClients(): void {
+    this.isLoading = true;
+    this.adminService.getAllClients().subscribe({
+      next: (clients) => {
+        this.clients = clients;
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Error loading clients:', error);
+        this.snackBar.open('Failed to load clients', 'Close', { duration: 5000 });
+        this.isLoading = false;
+      }
+    });
+  }
+
+  openBanDialog(client: Client): void {
+    const dialogRef = this.dialog.open(BanReasonDialogComponent, {
+      width: '400px',
+      data: { clientName: `${client.nom} ${client.prenom}` }
+    });
+
+    dialogRef.afterClosed().subscribe(reason => {
+      if (reason !== undefined) { // User provided a reason
+        this.banClient(client.id, reason);
+      }
+    });
+  }
+
+  banClient(clientId: number, reason: string): void {
+    this.adminService.banClient(clientId, reason).subscribe({
+      next: () => {
+        this.snackBar.open('Client banned successfully', 'Close', { duration: 3000 });
+        this.loadClients(); // Refresh the list
+      },
+      error: (error) => {
+        console.error('Error banning client:', error);
+        this.snackBar.open('Failed to ban client', 'Close', { duration: 5000 });
+      }
+    });
+  }
+
+  unbanClient(clientId: number): void {
+    this.adminService.unbanClient(clientId).subscribe({
+      next: () => {
+        this.snackBar.open('Client unbanned successfully', 'Close', { duration: 3000 });
+        this.loadClients(); // Refresh the list
+      },
+      error: (error) => {
+        console.error('Error unbanning client:', error);
+        this.snackBar.open('Failed to unban client', 'Close', { duration: 5000 });
+      }
+    });
+  }
+
+  getBanStatus(client: Client): string {
+    return client.isBanned 
+      ? `Banned (${client.banReason})` 
+      : 'Active';
+  }
 
 } 
