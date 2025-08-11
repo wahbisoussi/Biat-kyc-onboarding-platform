@@ -16,6 +16,8 @@ import { MaterialModule } from "src/app/material.module";
 import { AdminService, Client } from './AdminService';
 import { FormsModule } from '@angular/forms'; // Add this import
 import { BanReasonDialogComponent } from './ban-reason-dialog.component';
+import { ChangeDetectorRef } from '@angular/core';
+
 
 
 @Component({
@@ -72,12 +74,18 @@ handleImageError(event: Event) {
   displayedColumnsDocuments = ['id', 'typeDocument', 'client', 'dateUpload', 'actions'];
   displayedColumnsLoans = ['id', 'client', 'montantDemande', 'motifPret', 'dateDemande', 'actions'];
 
+  debugMode = false;
+toggleDebugMode(): void {
+  this.debugMode = !this.debugMode;
+  this.cdr.detectChanges();
+}
   constructor(
     private http: HttpClient,
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
-    private adminService: AdminService
-    
+    private adminService: AdminService,
+    private cdr: ChangeDetectorRef,
+
   ) {}
 
   ngOnInit() {
@@ -87,6 +95,7 @@ handleImageError(event: Event) {
     this.ensureAdminId();
     //FOR CLIENT BAN
     this.loadClients();
+    console.log('Initial clients:', this.clients);
   }
 
   private ensureAdminId() {
@@ -386,21 +395,37 @@ clearVerification(): void {
   displayedColumns: string[] = ['id', 'nom', 'prenom', 'email', 'status', 'actions'];
   isLoading = false;
 
+// Add to your component class
+normalizeBanStatus(status: boolean | number): boolean {
+  return status === true || status === 1;
+}
 
-  loadClients(): void {
-    this.isLoading = true;
-    this.adminService.getAllClients().subscribe({
-      next: (clients) => {
-        this.clients = clients;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Error loading clients:', error);
-        this.snackBar.open('Failed to load clients', 'Close', { duration: 5000 });
-        this.isLoading = false;
-      }
-    });
-  }
+isClientBanned(client: any): boolean {
+  return client.isBanned === 1 || client.isBanned === true;
+}
+
+refreshClientList(): void {
+  this.loadClients();
+  this.cdr.detectChanges();
+}
+
+// Modify your loadClients to include debugging
+loadClients(): void {
+  this.isLoading = true;
+  this.adminService.getAllClients().subscribe({
+    next: (clients) => {
+      console.log('Received clients:', clients);
+      this.clients = clients;
+      console.log('Clients loaded:', clients); // Debug log
+      this.isLoading = false;
+      this.cdr.detectChanges(); // Add this if using OnPush change detection
+    },
+    error: (error) => {
+      console.error('Error loading clients:', error);
+      this.isLoading = false;
+    }
+  });
+}
 
   openBanDialog(client: Client): void {
     const dialogRef = this.dialog.open(BanReasonDialogComponent, {
@@ -415,36 +440,76 @@ clearVerification(): void {
     });
   }
 
-  banClient(clientId: number, reason: string): void {
-    this.adminService.banClient(clientId, reason).subscribe({
-      next: () => {
-        this.snackBar.open('Client banned successfully', 'Close', { duration: 3000 });
-        this.loadClients(); // Refresh the list
-      },
-      error: (error) => {
-        console.error('Error banning client:', error);
-        this.snackBar.open('Failed to ban client', 'Close', { duration: 5000 });
+// Modify your ban/unban methods to force UI updates
+banClient(clientId: number, reason: string): void {
+  this.adminService.banClient(clientId, reason).subscribe({
+    next: () => {
+      // Update the local client data immediately
+      const client = this.clients.find(c => c.id === clientId);
+      if (client) {
+        client.isBanned = true;
+        client.banReason = reason;
+        client.banDate = new Date().toISOString();
       }
-    });
-  }
+      
+      this.snackBar.open('Client banned successfully', 'Close', { duration: 3000 });
+      this.cdr.detectChanges(); // Force UI update
+    },
+    error: (error) => {
+      console.error('Error banning client:', error);
+      this.snackBar.open('Failed to ban client', 'Close', { duration: 5000 });
+    }
+  });
+}
 
-  unbanClient(clientId: number): void {
-    this.adminService.unbanClient(clientId).subscribe({
-      next: () => {
-        this.snackBar.open('Client unbanned successfully', 'Close', { duration: 3000 });
-        this.loadClients(); // Refresh the list
-      },
-      error: (error) => {
-        console.error('Error unbanning client:', error);
-        this.snackBar.open('Failed to unban client', 'Close', { duration: 5000 });
+unbanClient(clientId: number): void {
+  this.adminService.unbanClient(clientId).subscribe({
+    next: () => {
+      // Update the local client data immediately
+      const client = this.clients.find(c => c.id === clientId);
+      if (client) {
+        client.isBanned = false;
+        client.banReason = undefined;
+        client.banDate = undefined;
       }
-    });
-  }
+      
+      this.snackBar.open('Client unbanned successfully', 'Close', { duration: 3000 });
+      this.cdr.detectChanges(); // Force UI update
+    },
+    error: (error) => {
+      console.error('Error unbanning client:', error);
+      this.snackBar.open('Failed to unban client', 'Close', { duration: 5000 });
+    }
+  });
+}
 
-  getBanStatus(client: Client): string {
-    return client.isBanned 
-      ? `Banned (${client.banReason})` 
-      : 'Active';
-  }
+// Update getBanStatus
+getBanStatus(client: Client): string {
+  const isBanned = this.normalizeBanStatus(client.isBanned);
+  return isBanned 
+    ? `Banned (${client.banReason || 'No reason provided'})` 
+    : 'Active';
+}
+
+// Update your button visibility functions
+shouldShowBanButton(client: any): boolean {
+  return !this.isClientBanned(client);
+}
+
+shouldShowUnbanButton(client: any): boolean {
+  return this.isClientBanned(client);
+}
+
+// Add this method to your component
+logClientData(): void {
+  console.log('Current clients data:', this.clients);
+  this.clients.forEach(client => {
+    console.log(`Client ${client.id}:`, {
+      isBanned: client.isBanned,
+      type: typeof client.isBanned,
+      normalized: this.normalizeBanStatus(client.isBanned)
+    });
+  });
+}
 
 } 

@@ -1,7 +1,7 @@
 import { environment } from 'src/app/config';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -16,28 +16,38 @@ checkBlacklist(idNumber: string): Observable<{ isBlacklisted: boolean, message?:
   );
 }
 
-  // Get all clients
+  // Modify getAllClients to normalize the isBanned field
   getAllClients(): Observable<Client[]> {
-    return this.http.get<Client[]>(`${environment.apiUrl}/api/clients`);
+    return this.http.get<Client[]>(`${environment.apiUrl}/api/clients`).pipe(
+      map(clients => clients.map(client => ({
+        ...client,
+        // Convert numeric isBanned to boolean if needed
+        isBanned: this.normalizeBanStatus(client.isBanned)
+      })))
+    );
+  }
+
+    private normalizeBanStatus(status: boolean | number): boolean {
+    return status === true || status === 1;
   }
 
   /* Here Is The Part For Ban Unban the Client  */
   // Ban a client
-  banClient(clientId: number, reason?: string): Observable<any> {
-    const body = reason ? { reason } : {};
-    return this.http.post(
-      `${environment.apiUrl}/api/clients/${clientId}/ban`,
-      body
-    );
-  }
+banClient(clientId: number, reason: string): Observable<any> {
+  return this.http.post(
+    `${environment.apiUrl}/api/clients/${clientId}/ban`,
+    { reason }
+  );
+}
 
   // Unban a client
-  unbanClient(clientId: number): Observable<any> {
-    return this.http.post(
-      `${environment.apiUrl}/api/clients/${clientId}/unban`,
-      {}
-    );
-  }
+unbanClient(clientId: number): Observable<any> {
+  return this.http.post(
+    `${environment.apiUrl}/api/clients/${clientId}/unban`,
+    {}
+  );
+}
+
 }
 
 // Client interface to match your Spring Boot entity
@@ -46,7 +56,7 @@ export interface Client {
   nom: string;
   prenom: string;
   email: string;
-  isBanned: boolean;
+  isBanned: boolean | number;  // Changed to accept both types
   banReason?: string;
   banDate?: string;
   // Add other properties as needed from your Client entity
