@@ -29,10 +29,7 @@ interface Transaction {
   selector: 'app-client',
   imports: [
     CommonModule,
-    DocumentUploadComponent, 
-    PersonalInfoComponent, 
-    ProfessionalInfoComponent, 
-    ContactDetailsComponent, 
+    DocumentUploadComponent,  
     LoanRequestComponent
   ],
   templateUrl: './client.component.html',
