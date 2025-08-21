@@ -1,0 +1,7 @@
+{
+  "build": {
+    "builder": "nixpacks",
+    "buildCommand": "cd Back/ProjetBiatBackend && ./mvnw clean package -DskipTests",
+    "startCommand": "java -jar Back/ProjetBiatBackend/target/ProjetBiatBackend-0.0.1-SNAPSHOT.jar"
+  }
+}
