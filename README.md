@@ -1,16 +1,37 @@
-# Dynamic Web Application for BIAT Client Account Management
+# 🏦 Dynamic Web Application for BIAT Client Onboarding
 
-## Project Title  
-**Development of a Dynamic Web Application for Online Account Opening and Management for BIAT Clients (2025-2026)**
+[![Spring Boot](https://img.shields.io/badge/Spring--Boot-3.x-brightgreen)](https://spring.io/projects/spring-boot)
+[![Angular](https://img.shields.io/badge/Angular-20-red)](https://angular.io/)
+[![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
+[![MySQL](https://img.shields.io/badge/Database-MySQL-blue)](https://www.mysql.com/)
+
+> **Engineering Internship @ BIAT Innovation & Technology (BIAT IT)**
+> **Project Scope:** Digitize the complete client journey for secure online account opening, offering a fast and fully secure solution that eliminates physical branch visits.
 
 ---
 
-## 🚀 Overview
+## 🏗️ System Architecture & Data Flow
 
-This project was developed during an 8‑week Summer Engineering Internship at **BIAT Innovation & Technology (BIAT IT)**.
+As a Software Architecture Engineering student, I focused on a stateless, secure, and transactional flow. The system utilizes a multi-layered backend and a reactive frontend.
 
-The main objective was to **digitize the complete client journey** for opening a new bank account, offering a **fast, simple, and fully secure online solution** with no need to visit a physical branch.  
-The platform supports both **clients** (submission, tracking) and **administrators** (review, validation).
+```mermaid
+sequenceDiagram
+    participant Client as 👤 Client (Angular 20)
+    participant API as ⚙️ Spring Boot API
+    participant Auth as 🔐 Spring Security (JWT)
+    participant DB as 🗄️ MySQL Database
+    participant Ext as 📧 Ext Services (SendGrid/RestCountries)
+
+    Client->>Ext: Fetch Country/Flag Data
+    Client->>API: Submit Multi-step Onboarding Form
+    API->>Auth: Validate JWT & Role (Client/Admin)
+    Auth-->>API: Authorized
+    API->>Ext: Send Verification Email (SendGrid)
+    API->>DB: Persist Client/Account/Document Data
+    DB-->>API: Success
+    API-->>Client: Return Status & Tracking ID
+    
+    Note over Client, Ext: KYC, E-Signature & Product Selection Integrated
 
 ---
 
