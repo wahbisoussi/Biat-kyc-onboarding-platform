@@ -14,8 +14,9 @@ Project Scope: Digitize the complete client journey for secure online account op
 
 The system follows a stateless, secure, and transactional architecture using Spring Boot and Angular.
 
-Sequence Diagram (Mermaid syntax written as documentation):
+Sequence Diagram (Mermaid syntax):
 
+```mermaid
 sequenceDiagram
     participant Client as Client (Angular 20)
     participant API as Spring Boot API
