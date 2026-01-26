@@ -92,7 +92,7 @@ Backend (Spring Boot):
 
 ## 👤 Author
 
-Wahbi Soussi  
+**[Wahbi Soussi](https://www.linkedin.com/in/wahbisoussi/)**
 Software Architecture Engineering Student  
 BIAT Innovation & Technology  
 
