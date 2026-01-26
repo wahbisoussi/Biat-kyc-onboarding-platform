@@ -5,14 +5,14 @@
 [![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
 [![MySQL](https://img.shields.io/badge/Database-MySQL-blue)](https://www.mysql.com/)
 
-> **Engineering Internship @ BIAT Innovation & Technology (BIAT IT)**
-> **Project Scope:** Digitize the complete client journey for secure online account opening, offering a fast and fully secure solution that eliminates physical branch visits.
+> **Engineering Internship @ BIAT Innovation & Technology (BIAT IT)**  
+> **Project Scope:** Digitize the complete client journey for secure online account opening, offering a fast and fully digital solution without physical branch visits.
 
 ---
 
 ## 🏗️ System Architecture & Data Flow
 
-As a Software Architecture Engineering student, I focused on a stateless, secure, and transactional flow. The system utilizes a multi-layered backend and a reactive frontend.
+The application follows a **stateless, secure, and transactional architecture** with a Spring Boot backend and an Angular frontend.
 
 ```mermaid
 sequenceDiagram
@@ -20,20 +20,19 @@ sequenceDiagram
     participant API as ⚙️ Spring Boot API
     participant Auth as 🔐 Spring Security (JWT)
     participant DB as 🗄️ MySQL Database
-    participant Ext as 📧 Ext Services (SendGrid/RestCountries)
+    participant Ext as 📧 External Services
 
-    Client->>Ext: Fetch Country/Flag Data
+    Client->>Ext: Fetch Countries & Flags
     Client->>API: Submit Multi-step Onboarding Form
-    API->>Auth: Validate JWT & Role (Client/Admin)
+    API->>Auth: Validate JWT & Roles
     Auth-->>API: Authorized
     API->>Ext: Send Verification Email (SendGrid)
-    API->>DB: Persist Client/Account/Document Data
+    API->>DB: Persist Client / Account / Documents
     DB-->>API: Success
-    API-->>Client: Return Status & Tracking ID
-    
-    Note over Client, Ext: KYC, E-Signature & Product Selection Integrated
+    API-->>Client: Status & Tracking ID
 
----
+    Note over Client,Ext: KYC, E-Signature & Product Selection Integrated
+
 
 ## 🔑 Key Features
 
