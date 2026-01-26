@@ -12,28 +12,9 @@ Project Scope: Digitize the complete client journey for secure online account op
 
 ## 🏗️ System Architecture & Data Flow
 
-The system follows a stateless, secure, and transactional architecture using Spring Boot and Angular.
+The system follows a stateless, secure, and transactional architecture using **Spring Boot** and **Angular**.
 
-Sequence Diagram (Mermaid syntax):
-
-```mermaid
-sequenceDiagram
-    participant Client as Client (Angular 20)
-    participant API as Spring Boot API
-    participant Auth as Spring Security (JWT)
-    participant DB as MySQL Database
-    participant Ext as External Services
-
-    Client->>Ext: Fetch country and flag data
-    Client->>API: Submit multi-step onboarding form
-    API->>Auth: Validate JWT and role
-    Auth-->>API: Authorized
-    API->>Ext: Send verification email (SendGrid)
-    API->>DB: Persist client, account and document data
-    DB-->>API: Success
-    API-->>Client: Status and tracking ID
-
-    Note over Client,Ext: KYC, electronic signature and product selection
+![System Architecture](Seq_Diagram_BIAT_IT.png)
 
 ---
 
