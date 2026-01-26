@@ -6,32 +6,33 @@
 [![MySQL](https://img.shields.io/badge/Database-MySQL-blue)](https://www.mysql.com/)
 
 > **Engineering Internship @ BIAT Innovation & Technology (BIAT IT)**  
-> **Project Scope:** Digitize the complete client journey for secure online account opening, offering a fast and fully digital solution without physical branch visits.
+> **Project Scope:** Digitize the complete client journey for secure online account opening, eliminating physical branch visits.
 
 ---
 
 ## 🏗️ System Architecture & Data Flow
 
-The application follows a **stateless, secure, and transactional architecture** with a Spring Boot backend and an Angular frontend.
+The system is designed with a stateless and secure architecture using Spring Boot and Angular.
 
 ```mermaid
 sequenceDiagram
-    participant Client as 👤 Client (Angular 20)
-    participant API as ⚙️ Spring Boot API
-    participant Auth as 🔐 Spring Security (JWT)
-    participant DB as 🗄️ MySQL Database
-    participant Ext as 📧 External Services
+    participant Client as Client (Angular 20)
+    participant API as Spring Boot API
+    participant Auth as Spring Security (JWT)
+    participant DB as MySQL Database
+    participant Ext as External Services
 
-    Client->>Ext: Fetch Countries & Flags
-    Client->>API: Submit Multi-step Onboarding Form
-    API->>Auth: Validate JWT & Roles
+    Client->>Ext: Fetch country and flag data
+    Client->>API: Submit multi-step onboarding form
+    API->>Auth: Validate JWT and role
     Auth-->>API: Authorized
-    API->>Ext: Send Verification Email (SendGrid)
-    API->>DB: Persist Client / Account / Documents
+    API->>Ext: Send verification email
+    API->>DB: Persist client, account and document data
     DB-->>API: Success
-    API-->>Client: Status & Tracking ID
+    API-->>Client: Status and tracking ID
 
-    Note over Client,Ext: KYC, E-Signature & Product Selection Integrated
+    Note over Client,Ext: KYC, electronic signature and product selection
+
 
 
 ## 🔑 Key Features
