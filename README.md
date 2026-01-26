@@ -5,8 +5,8 @@
 [![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
 [![MySQL](https://img.shields.io/badge/Database-MySQL-blue)](https://www.mysql.com/)
 
-> **Engineering Internship @ BIAT Innovation & Technology (BIAT IT)**  
-> **Project Scope:** Digitize the complete client journey for secure online account opening without physical branch visits.
+Engineering Internship @ BIAT Innovation & Technology (BIAT IT)  
+Project Scope: Digitize the complete client journey for secure online account opening without physical branch visits.
 
 ---
 
@@ -14,9 +14,8 @@
 
 The system follows a stateless, secure, and transactional architecture using Spring Boot and Angular.
 
-### Sequence Diagram (Mermaid syntax for documentation)
+Sequence Diagram (Mermaid syntax written as documentation):
 
-```
 sequenceDiagram
     participant Client as Client (Angular 20)
     participant API as Spring Boot API
@@ -28,13 +27,12 @@ sequenceDiagram
     Client->>API: Submit multi-step onboarding form
     API->>Auth: Validate JWT and role
     Auth-->>API: Authorized
-    API->>Ext: Send verification email
+    API->>Ext: Send verification email (SendGrid)
     API->>DB: Persist client, account and document data
     DB-->>API: Success
     API-->>Client: Status and tracking ID
 
     Note over Client,Ext: KYC, electronic signature and product selection
-```
 
 ---
 
@@ -46,78 +44,58 @@ sequenceDiagram
 - Banking product selection
 - JWT-based authentication
 - Role-based access control (Client / Admin)
-- Admin dashboard for validation and rejection
+- Admin dashboard for request validation and rejection
 - Automated email verification using SendGrid
 
 ---
 
 ## 🛠️ Technical Stack
 
-### Backend
+Backend:
+- Java 17
+- Spring Boot
+- Spring Security (JWT)
+- Spring Data JPA / Hibernate
+- MySQL
 
-| Component | Technology |
-|---------|------------|
-| Language | Java 17 |
-| Framework | Spring Boot |
-| Security | Spring Security + JWT |
-| ORM | Spring Data JPA / Hibernate |
-| Database | MySQL |
-
----
-
-### Frontend
-
-| Component | Technology |
-|---------|------------|
-| Framework | Angular 20 |
-| UI | Angular Material |
-| Forms | Reactive Forms |
-| Language | TypeScript / SCSS |
-| External API | REST Countries API |
+Frontend:
+- Angular 20
+- Angular Material
+- Reactive Forms
+- TypeScript / SCSS
+- REST Countries API
 
 ---
 
 ## 🏗️ Design & Architecture
 
-- Use Case Diagram:
-  - Open account
-  - Upload documents
-  - Select banking products
-  - Electronic signature
-  - Request validation
+Use Case Diagram:
+- Open account
+- Upload documents
+- Select banking products
+- Electronic signature
+- Request validation
 
-- Class Diagram:
-  - Client
-  - Admin
-  - Address
-  - Account (CurrentAccount / SavingsAccount)
-  - Document
-  - BankingProduct
+Class Diagram:
+- Client
+- Admin
+- Address
+- Account (CurrentAccount / SavingsAccount)
+- Document
+- BankingProduct
 
 ---
 
 ## 🚀 Running the Project
 
-### Frontend (Angular)
+Frontend (Angular):
+- npm install
+- ng serve
+- Access: http://localhost:4200
 
-```
-npm install
-ng serve
-```
-
-Application available at:
-http://localhost:4200
-
----
-
-### Backend (Spring Boot)
-
-```
-mvn spring-boot:run
-```
-
-Backend API available at:
-http://localhost:8080
+Backend (Spring Boot):
+- mvn spring-boot:run
+- API: http://localhost:8080
 
 ---
 
@@ -136,5 +114,5 @@ Wahbi Soussi
 Software Architecture Engineering Student  
 BIAT Innovation & Technology  
 
-- Internship duration: 8 weeks  
-- Internship supervisor: Mr. Mohammed Anouar Amlouk
+Internship duration: 8 weeks  
+Internship supervisor: Mr. Mohammed Anouar Amlouk
