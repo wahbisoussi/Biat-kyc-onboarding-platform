@@ -6,15 +6,17 @@
 [![MySQL](https://img.shields.io/badge/Database-MySQL-blue)](https://www.mysql.com/)
 
 > **Engineering Internship @ BIAT Innovation & Technology (BIAT IT)**  
-> **Project Scope:** Digitize the complete client journey for secure online account opening, eliminating physical branch visits.
+> **Project Scope:** Digitize the complete client journey for secure online account opening without physical branch visits.
 
 ---
 
 ## 🏗️ System Architecture & Data Flow
 
-The system is designed with a stateless and secure architecture using Spring Boot and Angular.
+The system follows a stateless, secure, and transactional architecture using Spring Boot and Angular.
 
-```mermaid
+### Sequence Diagram (Mermaid syntax for documentation)
+
+```
 sequenceDiagram
     participant Client as Client (Angular 20)
     participant API as Spring Boot API
@@ -32,88 +34,65 @@ sequenceDiagram
     API-->>Client: Status and tracking ID
 
     Note over Client,Ext: KYC, electronic signature and product selection
+```
 
-
+---
 
 ## 🔑 Key Features
 
-- **Multi-Step Account Opening Form**  
-  Intuitive and structured form for client information.
-
-- **Document Upload (KYC)**  
-  Secure tele-upload for identity and supporting documents.
-
-- **Electronic Signature**  
-  Full digital signing process integrated into the workflow.
-
-- **Product Selection**  
-  Clients select eligible banking products (cards, savings accounts, credits).
-
-- **Security & Compliance**  
-  Automated verification against the national blacklist.
-
-- **Admin Dashboard**  
-  Real-time dashboard for admins to review, verify, validate/reject requests.
-
-- **Email Verification (SendGrid)**  
-  Automated emails for account verification and status updates.
+- Multi-step account opening form
+- Secure KYC document upload
+- Electronic signature integration
+- Banking product selection
+- JWT-based authentication
+- Role-based access control (Client / Admin)
+- Admin dashboard for validation and rejection
+- Automated email verification using SendGrid
 
 ---
 
-## 🛠️ Technical Stack (Full Stack)
+## 🛠️ Technical Stack
 
 ### Backend
 
-| Component     | Technology                    | Description |
-|--------------|--------------------------------|-------------|
-| **Language** | Java 17                        | Core business logic |
-| **Framework** | Spring Boot                   | RESTful API development |
-| **Database** | MySQL                           | Relational DB for client data |
-| **ORM**      | Spring Data JPA / Hibernate     | DB interaction & mapping |
-| **Security** | Spring Security (JWT)           | Role-based access control (Client/Admin) |
+| Component | Technology |
+|---------|------------|
+| Language | Java 17 |
+| Framework | Spring Boot |
+| Security | Spring Security + JWT |
+| ORM | Spring Data JPA / Hibernate |
+| Database | MySQL |
+
+---
 
 ### Frontend
 
-| Component      | Technology           | Description |
-|----------------|----------------------|-------------|
-| **Framework**  | Angular 20           | Modern and responsive UI (upgraded from Angular 14) |
-| **UI Library** | Angular Material     | Professional and responsive components |
-| **Forms**      | Reactive Forms       | Multi-step form handling & validation |
-| **Languages**  | TypeScript, HTML5, SCSS | Frontend development |
-| **API**        | Rest Countries API   | Dynamic country and flag fetching |
+| Component | Technology |
+|---------|------------|
+| Framework | Angular 20 |
+| UI | Angular Material |
+| Forms | Reactive Forms |
+| Language | TypeScript / SCSS |
+| External API | REST Countries API |
 
 ---
 
-## 🏗️ Design and Architecture
+## 🏗️ Design & Architecture
 
-The project uses **UML modeling** for clean architecture planning:
+- Use Case Diagram:
+  - Open account
+  - Upload documents
+  - Select banking products
+  - Electronic signature
+  - Request validation
 
-- **Use Case Diagram:**  
-  Open Account, Select Products, Upload Documents, E‑Sign, Validate Request.
-
-- **Class Diagram:**  
-  Includes entities like `Client`, `Admin`, `Address`, `Account` (with inheritance `CurrentAccount` / `SavingsAccount`), `Document`, `BankingProduct`.
-
-### ✔️ Architectural Challenges Solved
-
-- **Dependency Management**  
-  Managing compatibility between Angular 14/20, Node.js, Maven, and JDK versions.
-
-- **CORS Handling**  
-  Secure communication between Angular (frontend) and Spring Boot (backend).
-
-- **Data Persistence Issues**  
-  Resolved null DTO values and ensured stable data flow across multi-step forms.
-
----
-
-## 👤 Author
-
-- **Name:** Wahbi Soussi  
-- **Specialty:** Software Architecture Engineering (SAE)  
-- **Internship Supervisor:** Monsieur Mohammed Anouar Amlouk  
-- **Duration:** 8 Weeks  
-- **Institution:** BIAT Innovation & Technology  
+- Class Diagram:
+  - Client
+  - Admin
+  - Address
+  - Account (CurrentAccount / SavingsAccount)
+  - Document
+  - BankingProduct
 
 ---
 
@@ -121,35 +100,41 @@ The project uses **UML modeling** for clean architecture planning:
 
 ### Frontend (Angular)
 
-Install dependencies:
-
-```bash
+```
 npm install
----bash
-Run the Angular server:
-
 ng serve
+```
 
-
-Access the app at:
-
+Application available at:
 http://localhost:4200
 
-Backend (Spring Boot)
+---
 
-Run from IntelliJ or via Maven:
+### Backend (Spring Boot)
 
+```
 mvn spring-boot:run
+```
 
-
-Backend will be available at:
-
+Backend API available at:
 http://localhost:8080
 
-⚙️ Notes
+---
 
-Project developed using IntelliJ IDEA (recommended).
+## ⚙️ Configuration Notes
 
-Ensure MySQL is running with correct credentials in application.properties.
+- Recommended IDE: IntelliJ IDEA
+- Ensure MySQL is running
+- Configure database credentials in application.properties
+- Add a valid SendGrid API key
 
-Configure a valid SendGrid API key for email verification.
+---
+
+## 👤 Author
+
+Wahbi Soussi  
+Software Architecture Engineering Student  
+BIAT Innovation & Technology  
+
+- Internship duration: 8 weeks  
+- Internship supervisor: Mr. Mohammed Anouar Amlouk
