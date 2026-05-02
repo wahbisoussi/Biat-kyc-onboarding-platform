@@ -93,7 +93,7 @@ Backend (Spring Boot):
 ## 👤 Author
 
 **[Wahbi Soussi](https://www.linkedin.com/in/wahbisoussi/)**
-Software Architecture Engineering Student  
+Software Engineer
 BIAT Innovation & Technology  
 
 Internship duration: 8 weeks  
