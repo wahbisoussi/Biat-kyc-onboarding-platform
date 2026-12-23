@@ -5,7 +5,7 @@
 [![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
 [![MySQL](https://img.shields.io/badge/Database-MySQL-blue)](https://www.mysql.com/)
 
-Engineering Internship @ BIAT Innovation & Technology (BIAT IT)  
+Engineering Internship at the Tunisian Bank BIAT Innovation & Technology (BIAT IT) - Technological Departement
 Project Scope: Digitize the complete client journey for secure online account opening without physical branch visits.
 
 ---
